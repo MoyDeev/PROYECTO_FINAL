@@ -1,0 +1,6 @@
+@FARMACIA_API_HostAddress = http://localhost:5299
+
+GET {{FARMACIA_API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
