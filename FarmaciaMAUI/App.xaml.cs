@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace Farmacia_MAUI;
+namespace FarmaciaMAUI;
 
 public partial class App : Application
 {

@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace Farmacia_MAUI;
+namespace FarmaciaMAUI;
 
 [Application]
 public class MainApplication : MauiApplication

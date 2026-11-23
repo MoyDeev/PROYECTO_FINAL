@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace Farmacia_MAUI;
+namespace FarmaciaMAUI;
 
 public class Program
 {

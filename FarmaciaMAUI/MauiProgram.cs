@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
-namespace Farmacia_MAUI;
+namespace FarmaciaMAUI;
 
 public static class MauiProgram
 {

@@ -1,4 +1,4 @@
-﻿namespace Farmacia_MAUI;
+﻿namespace FarmaciaMAUI;
 
 public partial class AppShell : Shell
 {

@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace Farmacia_MAUI;
+namespace FarmaciaMAUI;
 
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate
