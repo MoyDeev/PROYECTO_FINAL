@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FarmaciaMAUI.Pages.ListaCategoriasPage"
+             xmlns:dtos="clr-namespace:FarmaciaMAUI.DTOs"
+             xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
+             x:DataType="viewmodels:CategoriaViewModel"
+             Title="Categorias">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="FilaCategoria" x:DataType="dtos:CategoriaDto" >
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="2*, 1.5*, 85, Auto" Padding="12,10" ColumnSpacing="8" >
+                    <Label Grid.Column="0"
+                           Text="{Binding NombreCategoria}"
+                           FontAttributes="Bold" HorizontalTextAlignment="Start">
+                    </Label>
+                    <Label Grid.Column="1"
+                           Text="{Binding Descripcion}"
+                           FontAttributes="Bold" HorizontalTextAlignment="Start"></Label>
+                    <Label Grid.Column="2" 
+                           FontAttributes="Bold"
+                           Text="{Binding Activo}"
+                           HorizontalTextAlignment="Start"></Label>
+                    <Button Grid.Column="3"
+                            Text="Consultar"
+                            x:Key="ConcsultarCategoriaBtn"
+                            Clicked="ConsultarCategoriaBtn_Clicked"/>
+                </Grid>
+                <BoxView HeightRequest="1"
+                         Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+    </ContentPage.Resources>
+    
+    
+    <ContentPage.Content>
+    <Grid RowDefinitions="Auto, *, Auto" Padding="16" RowSpacing="12">
+        <Button Grid.Row="2"
+                Text="Agregar categoria"
+                HorizontalOptions="End"
+                Clicked="AgregarCategoriaBtn_Clicked"/>
+
+        <Border Grid.Row="1"
+                StrokeShape="RoundRectangle 8"
+                Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"
+                StrokeThickness="1">
+
+            <CollectionView ItemsSource="{Binding ListaCategorias}"
+                            ItemTemplate="{StaticResource FilaCategoria}"
+                            SelectionMode="Single">
+                <CollectionView.Header>
+                    <Grid ColumnDefinitions="2*, 1.5*, 85, Auto"
+                          Padding="12,12"
+                          ColumnSpacing="8"
+                          BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#2C2C2C}">
+
+                        <Label Grid.Column="0"
+                               Text="Categoria"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"/>
+
+                        <Label Grid.Column="1"
+                               Text="Descripción"
+                               FontSize="12"
+                               FontAttributes="Bold" 
+                               HorizontalTextAlignment="Center"/>
+
+                        <Label Grid.Column="2"
+                               Text="Activo"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               />
+                        <Label Grid.Column="3"
+                               Text="Acciones"
+                               FontSize="12"
+                               HorizontalTextAlignment="Center"/>
+                    </Grid>
+                </CollectionView.Header>
+
+                <CollectionView.EmptyView>
+                    <Label Text="No hay registros disponibles."
+                           Padding="24"
+                           HorizontalOptions="Center" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Border>
+
+    </Grid>
+</ContentPage.Content>
+    
+    
+    
+</ContentPage>

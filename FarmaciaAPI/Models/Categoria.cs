@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FarmaciaAPI.Models;
-
+[Table("Categoria")]
 public partial class Categoria
 {
     public int IdCategoria { get; set; }
