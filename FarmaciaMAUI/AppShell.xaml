@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:FarmaciaMAUI.Pages.Categorias"
     xmlns:productos="clr-namespace:FarmaciaMAUI.Pages.Productos"
+    xmlns:inventario="clr-namespace:FarmaciaMAUI.Pages.Inventario"
     xmlns:roles="clr-namespace:FarmaciaMAUI.Pages.Roles"
     xmlns:usuarios="clr-namespace:FarmaciaMAUI.Pages.Usuarios"
     Title="FarmaciaMAUI"
@@ -28,6 +29,11 @@
     <FlyoutItem Title="Productos">
         <ShellContent Route="ListaProductos"
                       ContentTemplate="{DataTemplate productos:ListaProductosPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Lotes e inventario">
+        <ShellContent Route="Inventario"
+                      ContentTemplate="{DataTemplate inventario:InventarioPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Roles">

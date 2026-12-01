@@ -55,7 +55,7 @@ public class ProductoServicio : IProductoServicio
         await AsegurarExitoAsync(respuesta);
     }
 
-    private static async Task AsegurarExitoAsync(HttpResponseMessage respuesta)
+    internal static async Task AsegurarExitoAsync(HttpResponseMessage respuesta)
     {
         if (respuesta.IsSuccessStatusCode)
         {

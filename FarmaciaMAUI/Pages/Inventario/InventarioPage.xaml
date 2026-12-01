@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FarmaciaMAUI.Pages.Inventario.InventarioPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dto="clr-namespace:FarmaciaMAUI.DTOs"
+    xmlns:vm="clr-namespace:FarmaciaMAUI.ViewModels"
+    x:DataType="vm:InventarioViewModel"
+    Title="Lotes e inventario">
+
+    <CollectionView ItemsSource="{Binding Lotes}" Margin="20,12">
+        <CollectionView.Header>
+            <VerticalStackLayout Spacing="10" Padding="0,0,0,16">
+                <VerticalStackLayout.Triggers>
+                    <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Ocupado}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </VerticalStackLayout.Triggers>
+
+                <Label Text="Registrar entrada" FontSize="22" FontAttributes="Bold" />
+                <Picker Title="Selecciona un producto activo"
+                        ItemsSource="{Binding ProductosActivos}"
+                        ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
+                        SelectedItem="{Binding ProductoEntrada}" />
+                <Entry Placeholder="Número de lote" MaxLength="50" Text="{Binding NumeroLote}" />
+                <Entry Placeholder="Cantidad de entrada" Keyboard="Numeric" Text="{Binding Cantidad}" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                    <Label Text="Fecha de entrada" />
+                    <Label Grid.Column="1" Text="Fecha de caducidad" />
+                    <DatePicker Grid.Row="1" Date="{Binding FechaEntrada}" />
+                    <DatePicker Grid.Row="1" Grid.Column="1" Date="{Binding FechaCaducidad}" />
+                </Grid>
+                <Button Text="Registrar lote" Command="{Binding RegistrarCommand}" HorizontalOptions="Start" />
+                <Label Text="{Binding Mensaje}" />
+                <ActivityIndicator IsVisible="{Binding Ocupado}" IsRunning="{Binding Ocupado}" />
+
+                <Label Text="Existencias por lote" FontSize="22" FontAttributes="Bold" />
+                <Picker Title="Filtrar por producto"
+                        ItemsSource="{Binding Productos}"
+                        ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
+                        SelectedItem="{Binding ProductoFiltro}" />
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Ver todos" Command="{Binding MostrarTodosCommand}" />
+                    <Button Text="Actualizar" Command="{Binding ActualizarCommand}" />
+                </HorizontalStackLayout>
+                <Label Text="{Binding Resumen}" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="dto:LoteDto">
+                <Border Padding="12" Margin="0,0,0,8">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding NombreProducto}" FontAttributes="Bold" />
+                        <Label Text="{Binding CodigoBarras, StringFormat='Código de barras: {0}'}" />
+                        <Label Text="{Binding NumeroLote, StringFormat='Lote: {0}'}" />
+                        <Label Text="{Binding FechaEntrada, StringFormat='Entrada: {0:dd/MM/yyyy}'}" />
+                        <Label Text="{Binding FechaCaducidad, StringFormat='Caducidad: {0:dd/MM/yyyy}'}" />
+                        <Label Text="{Binding CantidadDisponible, StringFormat='En existencia: {0}'}" />
+                        <Label Text="{Binding CantidadVendible, StringFormat='Vendibles: {0}'}" />
+                        <Label Text="Lote vencido" IsVisible="{Binding Vencido}" FontAttributes="Bold" />
+                        <Label Text="Producto inactivo" FontAttributes="Bold" IsVisible="False">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding ProductoActivo}" Value="False">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

@@ -1,5 +1,6 @@
 ﻿using FarmaciaMAUI.Config;
 using FarmaciaMAUI.Pages.Categorias;
+using FarmaciaMAUI.Pages.Inventario;
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
 using FarmaciaMAUI.Pages.Usuarios;
@@ -77,6 +78,14 @@ public static class MauiProgram
         builder.Services.AddTransient<AgregarUsuarioPage>();
         builder.Services.AddTransient<EditarUsuarioPage>();
         builder.Services.AddTransient<ConsultarUsuarioPage>();
+
+        builder.Services.AddHttpClient<LoteServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        builder.Services.AddTransient<InventarioViewModel>();
+        builder.Services.AddTransient<InventarioPage>();
 
         return builder.Build();
     }
