@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
+             x:Class="FarmaciaMAUI.Pages.Productos.ConsultarProductoPage"
+             x:DataType="viewmodels:ProductoViewModel"
+             Title="Detalle de Producto">
+
+    <ContentPage.Resources>
+        <Style x:Key="FormLabelStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             MaximumWidthRequest="700"
+                             WidthRequest="680">
+
+            <Label Text="{Binding IdProducto, StringFormat='Producto #{0}'}"
+                   FontSize="20"
+                   FontAttributes="Bold" />
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Categoría" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding NombreCategoria}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Código de barras" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding CodigoBarras}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nombre del producto" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding Nombre}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Presentación" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding Presentacion}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Precio de venta" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding PrecioVenta}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <CheckBox IsChecked="{Binding Activo}"
+                          IsEnabled="False"
+                          Color="#0F766E"
+                          VerticalOptions="Center" />
+                <Label Text="Activo"
+                       Style="{StaticResource FormLabelStyle}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

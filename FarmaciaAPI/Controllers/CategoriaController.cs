@@ -59,9 +59,9 @@ public class CategoriaController : ControllerBase
 
     // POST: api/categorias
     [HttpPost]
-    public async Task<IActionResult> AgregarCategoria([FromBody] CategoriaUpsertDto dto)
+    public async Task<IActionResult> AgregarCategoria([FromBody] CrearCategoriaDto dto)
     {
-        if (!TryObtenerNombre(dto, out var nombre, out var error))
+        if (!ValidarDatos(dto, out var nombre, out var descripcion, out var error))
         {
             return BadRequest(error);
         }
@@ -74,7 +74,7 @@ public class CategoriaController : ControllerBase
         var categoria = new Categoria
         {
             NombreCategoria = nombre,
-            Descripcion = NormalizarDescripcion(dto.Descripcion),
+            Descripcion = descripcion,
             Activo = dto.Activo
         };
 
@@ -90,20 +90,17 @@ public class CategoriaController : ControllerBase
             return Conflict(new { mensaje = "No se pudo guardar la categoría. Inténtalo de nuevo." });
         }
 
-        var resultado = new CategoriaDto(
-            categoria.IdCategoria,
-            categoria.NombreCategoria,
-            categoria.Descripcion,
-            categoria.Activo);
-
-        return CreatedAtAction(nameof(ObtenerCategoriaPorId), new { id = categoria.IdCategoria }, resultado);
+        return CreatedAtAction(
+            nameof(ObtenerCategoriaPorId),
+            new { id = categoria.IdCategoria },
+            CrearDto(categoria));
     }
 
     // PUT: api/categorias/5
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> EditarCategoria(int id, [FromBody] CategoriaUpsertDto dto)
+    public async Task<IActionResult> EditarCategoria(int id, [FromBody] CrearCategoriaDto dto)
     {
-        if (!TryObtenerNombre(dto, out var nombre, out var error))
+        if (!ValidarDatos(dto, out var nombre, out var descripcion, out var error))
         {
             return BadRequest(error);
         }
@@ -120,7 +117,7 @@ public class CategoriaController : ControllerBase
         }
 
         categoria.NombreCategoria = nombre;
-        categoria.Descripcion = NormalizarDescripcion(dto.Descripcion);
+        categoria.Descripcion = descripcion;
         categoria.Activo = dto.Activo;
 
         try
@@ -138,11 +135,7 @@ public class CategoriaController : ControllerBase
             return Conflict(new { mensaje = "No se pudo actualizar la categoría. Inténtalo de nuevo." });
         }
 
-        return Ok(new CategoriaDto(
-            categoria.IdCategoria,
-            categoria.NombreCategoria,
-            categoria.Descripcion,
-            categoria.Activo));
+        return Ok(CrearDto(categoria));
     }
 
     // DELETE: api/categorias/5
@@ -179,7 +172,24 @@ public class CategoriaController : ControllerBase
         return NoContent();
     }
 
-    private static bool TryObtenerNombre(CategoriaUpsertDto dto, out string nombre, out object error)
+    private static bool ValidarDatos(
+        CrearCategoriaDto dto,
+        out string nombre,
+        out string? descripcion,
+        out object error)
+    {
+        if (!TryObtenerNombre(dto, out nombre, out error))
+        {
+            descripcion = null;
+            return false;
+        }
+
+        descripcion = NormalizarDescripcion(dto.Descripcion);
+        error = new { };
+        return true;
+    }
+
+    private static bool TryObtenerNombre(CrearCategoriaDto dto, out string nombre, out object error)
     {
         nombre = dto.NombreCategoria?.Trim() ?? string.Empty;
 
@@ -209,4 +219,11 @@ public class CategoriaController : ControllerBase
         var normalizada = descripcion.Trim();
         return normalizada.Length > 200 ? normalizada[..200] : normalizada;
     }
+
+    private static CategoriaDto CrearDto(Categoria categoria) =>
+        new(
+            categoria.IdCategoria,
+            categoria.NombreCategoria,
+            categoria.Descripcion,
+            categoria.Activo);
 }

@@ -83,7 +83,7 @@ public class CategoriaServicio : ICategoriaServicio
         }
         catch (JsonException)
         {
-            // La API no devolvió JSON (por ejemplo, un error 500 de IIS).
+            // La API no devolvió json
         }
 
         return $"Error {(int)respuesta.StatusCode} al comunicarse con la API.";
