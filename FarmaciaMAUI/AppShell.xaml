@@ -5,6 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:FarmaciaMAUI.Pages.Categorias"
     xmlns:productos="clr-namespace:FarmaciaMAUI.Pages.Productos"
+    xmlns:roles="clr-namespace:FarmaciaMAUI.Pages.Roles"
+    xmlns:usuarios="clr-namespace:FarmaciaMAUI.Pages.Usuarios"
     Title="FarmaciaMAUI"
     FlyoutBehavior="Locked">
 
@@ -26,6 +28,16 @@
     <FlyoutItem Title="Productos">
         <ShellContent Route="ListaProductos"
                       ContentTemplate="{DataTemplate productos:ListaProductosPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Roles">
+        <ShellContent Route="ListaRoles"
+                      ContentTemplate="{DataTemplate roles:ListaRolesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Usuarios">
+        <ShellContent Route="ListaUsuarios"
+                      ContentTemplate="{DataTemplate usuarios:ListaUsuariosPage}" />
     </FlyoutItem>
 
 </Shell>

@@ -1,6 +1,8 @@
 @FarmaciaAPI_HostAddress = http://localhost:5022/api
 @CategoriaId = 1
 @ProductoId = 1
+@RolId = 1
+@UsuarioId = 1
 
 ### Listar categorías
 GET {{FarmaciaAPI_HostAddress}}/categorias
@@ -69,3 +71,65 @@ Content-Type: application/json
 
 ### Eliminar producto
 DELETE {{FarmaciaAPI_HostAddress}}/productos/{{ProductoId}}
+
+### Listar roles
+GET {{FarmaciaAPI_HostAddress}}/roles
+Accept: application/json
+
+### Obtener rol por id
+GET {{FarmaciaAPI_HostAddress}}/roles/{{RolId}}
+Accept: application/json
+
+### Crear rol
+POST {{FarmaciaAPI_HostAddress}}/roles
+Content-Type: application/json
+
+{
+  "nombreRol": "Supervisor"
+}
+
+### Editar rol
+PUT {{FarmaciaAPI_HostAddress}}/roles/{{RolId}}
+Content-Type: application/json
+
+{
+  "nombreRol": "Supervisor general"
+}
+
+### Eliminar rol
+DELETE {{FarmaciaAPI_HostAddress}}/roles/{{RolId}}
+
+### Listar usuarios
+GET {{FarmaciaAPI_HostAddress}}/usuarios
+Accept: application/json
+
+### Obtener usuario por id
+GET {{FarmaciaAPI_HostAddress}}/usuarios/{{UsuarioId}}
+Accept: application/json
+
+### Crear usuario
+POST {{FarmaciaAPI_HostAddress}}/usuarios
+Content-Type: application/json
+
+{
+  "idRol": 2,
+  "nombre": "María López",
+  "correo": "maria.lopez@farmacia.local",
+  "password": "temporal123",
+  "activo": true
+}
+
+### Editar usuario
+PUT {{FarmaciaAPI_HostAddress}}/usuarios/{{UsuarioId}}
+Content-Type: application/json
+
+{
+  "idRol": 2,
+  "nombre": "María López",
+  "correo": "maria.lopez@farmacia.local",
+  "password": "temporal456",
+  "activo": false
+}
+
+### Eliminar usuario
+DELETE {{FarmaciaAPI_HostAddress}}/usuarios/{{UsuarioId}}

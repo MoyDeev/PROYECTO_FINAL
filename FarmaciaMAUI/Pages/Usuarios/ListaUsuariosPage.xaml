@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FarmaciaMAUI.Pages.Usuarios.ListaUsuariosPage"
+             xmlns:dtos="clr-namespace:FarmaciaMAUI.DTOs"
+             xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
+             x:DataType="viewmodels:UsuarioViewModel"
+             Title="Usuarios">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="FilaUsuario" x:DataType="dtos:UsuarioDto">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="2*, 1.3*, 2*, 70, Auto, Auto" Padding="12,10" ColumnSpacing="8">
+                    <Label Grid.Column="0"
+                           Text="{Binding Nombre}"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Start" />
+                    <Label Grid.Column="1"
+                           Text="{Binding NombreRol}"
+                           HorizontalTextAlignment="Start" />
+                    <Label Grid.Column="2"
+                           Text="{Binding Correo}"
+                           HorizontalTextAlignment="Start" />
+                    <Label Grid.Column="3"
+                           Text="{Binding Activo}"
+                           HorizontalTextAlignment="Start" />
+                    <Button Grid.Column="4"
+                            Text="Consultar"
+                            FontSize="12"
+                            Padding="10,0"
+                            Clicked="ConsultarUsuarioBtn_Clicked" />
+                    <Button Grid.Column="5"
+                            Text="Editar"
+                            FontSize="12"
+                            Padding="10,0"
+                            Clicked="EditarUsuarioBtn_Clicked" />
+                </Grid>
+                <BoxView HeightRequest="1"
+                         Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="16" RowSpacing="12">
+        <Border Grid.Row="1"
+                StrokeShape="RoundRectangle 8"
+                Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"
+                StrokeThickness="1">
+
+            <CollectionView ItemsSource="{Binding ListaUsuarios}"
+                            ItemTemplate="{StaticResource FilaUsuario}"
+                            SelectionMode="None">
+                <CollectionView.Header>
+                    <Grid ColumnDefinitions="2*, 1.3*, 2*, 70, Auto, Auto"
+                          Padding="12,12"
+                          ColumnSpacing="8"
+                          BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#2C2C2C}">
+
+                        <Label Grid.Column="0"
+                               Text="Usuario"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Grid.Column="1"
+                               Text="Rol"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Grid.Column="2"
+                               Text="Correo"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Grid.Column="3"
+                               Text="Activo"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Grid.Column="4"
+                               Text="Consultar"
+                               FontSize="12"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Grid.Column="5"
+                               Text="Editar"
+                               FontSize="12"
+                               HorizontalTextAlignment="Center" />
+                    </Grid>
+                </CollectionView.Header>
+
+                <CollectionView.EmptyView>
+                    <Label Text="No hay registros disponibles."
+                           Padding="24"
+                           HorizontalOptions="Center" />
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Border>
+
+        <HorizontalStackLayout Grid.Row="2"
+                               Spacing="12"
+                               HorizontalOptions="End"
+                               VerticalOptions="Center">
+            <ActivityIndicator IsRunning="{Binding Ocupado}"
+                               IsVisible="{Binding Ocupado}"
+                               Color="#0F766E" />
+            <Button Text="Agregar usuario"
+                    Clicked="AgregarUsuarioBtn_Clicked" />
+        </HorizontalStackLayout>
+    </Grid>
+</ContentPage>

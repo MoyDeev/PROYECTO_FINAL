@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
+             x:Class="FarmaciaMAUI.Pages.Usuarios.AgregarUsuarioPage"
+             x:DataType="viewmodels:UsuarioViewModel"
+             Title="Agregar usuario">
+
+    <ContentPage.Resources>
+        <Style x:Key="FormLabelStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#0F766E" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="46" />
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#0F172A, Dark=#FFFFFF}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="46" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ContentPage.Content>
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 MaximumWidthRequest="700"
+                                 WidthRequest="680">
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Rol"
+                           Style="{StaticResource FormLabelStyle}" />
+                    <Picker Title="Selecciona un rol"
+                            ItemsSource="{Binding Roles}"
+                            SelectedItem="{Binding RolSeleccionado}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Nombre del usuario"
+                           Style="{StaticResource FormLabelStyle}" />
+                    <Entry Placeholder="Ej. Samuel López"
+                           Text="{Binding Nombre}"
+                           ReturnType="Next" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Correo"
+                           Style="{StaticResource FormLabelStyle}" />
+                    <Entry Placeholder="Ej. usuario@farmacia.com"
+                           Text="{Binding Correo}"
+                           Keyboard="Email"
+                           ReturnType="Next" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Contraseña"
+                           Style="{StaticResource FormLabelStyle}" />
+                    <Entry Placeholder="Escribe la contraseña"
+                           Text="{Binding Password}"
+                           IsPassword="True"
+                           ReturnType="Done" />
+                </VerticalStackLayout>
+
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Label Text="Activo"
+                           Style="{StaticResource FormLabelStyle}"
+                           VerticalOptions="Center" />
+                    <CheckBox IsChecked="{Binding Activo}"
+                              Color="#0F766E"
+                              VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Grid ColumnDefinitions="*, *"
+                      ColumnSpacing="12"
+                      Margin="0,16,0,0">
+                    <Button Grid.Column="0"
+                            Text="Cancelar"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Clicked="CancelarBtn_Clicked" />
+
+                    <Button Grid.Column="1"
+                            Text="Guardar"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding AgregarUsuarioCommand}" />
+                </Grid>
+
+                <ActivityIndicator IsRunning="{Binding Ocupado}"
+                                   IsVisible="{Binding Ocupado}"
+                                   Color="#0F766E"
+                                   HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

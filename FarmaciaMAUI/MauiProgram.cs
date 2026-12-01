@@ -1,6 +1,8 @@
 ﻿using FarmaciaMAUI.Config;
 using FarmaciaMAUI.Pages.Categorias;
 using FarmaciaMAUI.Pages.Productos;
+using FarmaciaMAUI.Pages.Roles;
+using FarmaciaMAUI.Pages.Usuarios;
 using FarmaciaMAUI.Services;
 using FarmaciaMAUI.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -36,6 +38,18 @@ public static class MauiProgram
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        builder.Services.AddHttpClient<IRolServicio, RolServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
+        builder.Services.AddHttpClient<IUsuarioServicio, UsuarioServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
         // Categorías
         builder.Services.AddTransient<CategoriaViewModel>();
         builder.Services.AddTransient<ListaCategoriasPage>();
@@ -49,6 +63,20 @@ public static class MauiProgram
         builder.Services.AddTransient<AgregarProductoPage>();
         builder.Services.AddTransient<EditarProductoPage>();
         builder.Services.AddTransient<ConsultarProductoPage>();
+
+        // Roles
+        builder.Services.AddTransient<RolViewModel>();
+        builder.Services.AddTransient<ListaRolesPage>();
+        builder.Services.AddTransient<AgregarRolPage>();
+        builder.Services.AddTransient<EditarRolPage>();
+        builder.Services.AddTransient<ConsultarRolPage>();
+
+        // Usuarios
+        builder.Services.AddTransient<UsuarioViewModel>();
+        builder.Services.AddTransient<ListaUsuariosPage>();
+        builder.Services.AddTransient<AgregarUsuarioPage>();
+        builder.Services.AddTransient<EditarUsuarioPage>();
+        builder.Services.AddTransient<ConsultarUsuarioPage>();
 
         return builder.Build();
     }
