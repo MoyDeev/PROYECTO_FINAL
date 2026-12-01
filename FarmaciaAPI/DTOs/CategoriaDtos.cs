@@ -2,14 +2,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace FarmaciaAPI.DTOs;
 
-/// <summary>Contrato de salida: evita exponer las entidades de EF y sus navegaciones.</summary>
 public sealed record CategoriaDto(
     int IdCategoria,
     string NombreCategoria,
     string? Descripcion,
     bool Activo);
 
-/// <summary>Contrato de entrada para alta y edición.</summary>
 public sealed class CategoriaUpsertDto
 {
     [Required(ErrorMessage = "El nombre de la categoría es obligatorio.")]
