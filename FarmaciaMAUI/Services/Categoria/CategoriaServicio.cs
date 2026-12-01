@@ -7,72 +7,72 @@ namespace FarmaciaMAUI.Services;
 
 public class CategoriaServicio : ICategoriaServicio
 {
-    private readonly HttpClient _client;
-    private static readonly JsonSerializerOptions JsonOpciones = new(JsonSerializerDefaults.Web);
+    private readonly HttpClient _cliente;
+    private static readonly JsonSerializerOptions OpcionesJson = new(JsonSerializerDefaults.Web);
 
-    public CategoriaServicio(HttpClient client)
+    public CategoriaServicio(HttpClient cliente)
     {
-        _client = client;
+        _cliente = cliente;
     }
 
     public async Task<List<CategoriaDto>> ObtenerCategorias()
     {
-        var response = await _client.GetAsync("categorias");
-        await AsegurarExitoAsync(response);
+        var respuesta = await _cliente.GetAsync("categorias");
+        await AsegurarExitoAsync(respuesta);
 
-        var categorias = await response.Content.ReadFromJsonAsync<List<CategoriaDto>>(JsonOpciones);
+        var categorias = await respuesta.Content.ReadFromJsonAsync<List<CategoriaDto>>(OpcionesJson);
         return categorias ?? new List<CategoriaDto>();
     }
 
     public async Task<CategoriaDto?> ObtenerCategoriaPorId(int id)
     {
-        var response = await _client.GetAsync($"categorias/{id}");
+        var respuesta = await _cliente.GetAsync($"categorias/{id}");
 
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
         {
             return null;
         }
 
-        await AsegurarExitoAsync(response);
-        return await response.Content.ReadFromJsonAsync<CategoriaDto>(JsonOpciones);
+        await AsegurarExitoAsync(respuesta);
+        return await respuesta.Content.ReadFromJsonAsync<CategoriaDto>(OpcionesJson);
     }
 
     public async Task AgregarCategoria(CategoriaDto categoria)
     {
-        var response = await _client.PostAsJsonAsync("categorias", categoria, JsonOpciones);
-        await AsegurarExitoAsync(response);
+        var respuesta = await _cliente.PostAsJsonAsync("categorias", categoria, OpcionesJson);
+        await AsegurarExitoAsync(respuesta);
     }
 
     public async Task EditarCategoria(CategoriaDto categoria)
     {
-        var response = await _client.PutAsJsonAsync($"categorias/{categoria.IdCategoria}", categoria, JsonOpciones);
-        await AsegurarExitoAsync(response);
+        var respuesta = await _cliente.PutAsJsonAsync($"categorias/{categoria.IdCategoria}", categoria, OpcionesJson);
+        await AsegurarExitoAsync(respuesta);
     }
 
     public async Task EliminarCategoria(int id)
     {
-        var response = await _client.DeleteAsync($"categorias/{id}");
-        await AsegurarExitoAsync(response);
+        var respuesta = await _cliente.DeleteAsync($"categorias/{id}");
+        await AsegurarExitoAsync(respuesta);
     }
 
-    private static async Task AsegurarExitoAsync(HttpResponseMessage response)
+    private static async Task AsegurarExitoAsync(HttpResponseMessage respuesta)
     {
-        if (response.IsSuccessStatusCode)
+        if (respuesta.IsSuccessStatusCode)
         {
             return;
         }
 
         throw new HttpRequestException(
-            await LeerMensajeErrorAsync(response),
+            await LeerMensajeErrorAsync(respuesta),
             null,
-            response.StatusCode);
+            respuesta.StatusCode);
     }
 
-    private static async Task<string> LeerMensajeErrorAsync(HttpResponseMessage response)
+    private static async Task<string> LeerMensajeErrorAsync(HttpResponseMessage respuesta)
     {
         try
         {
-            var json = await response.Content.ReadAsStringAsync();
+            var json = await respuesta.Content.ReadAsStringAsync();
             using var documento = JsonDocument.Parse(json);
 
             if (documento.RootElement.TryGetProperty("mensaje", out var mensaje) &&
@@ -86,6 +86,6 @@ public class CategoriaServicio : ICategoriaServicio
             // La API no devolvió JSON (por ejemplo, un error 500 de IIS).
         }
 
-        return $"Error {(int)response.StatusCode} al comunicarse con la API.";
+        return $"Error {(int)respuesta.StatusCode} al comunicarse con la API.";
     }
 }

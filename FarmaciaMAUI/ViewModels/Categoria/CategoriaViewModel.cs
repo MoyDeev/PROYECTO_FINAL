@@ -34,7 +34,7 @@ public partial class CategoriaViewModel : ObservableObject
     private int idCategoria;
 
     [ObservableProperty]
-    private bool isBusy;
+    private bool ocupado;
 
     public bool EsEdicion => IdCategoria > 0;
 
@@ -54,7 +54,7 @@ public partial class CategoriaViewModel : ObservableObject
     {
         try
         {
-            IsBusy = true;
+            Ocupado = true;
             _logger.LogInformation("Consultando categorías...");
 
             var categoriasApi = await _categoriaServicio.ObtenerCategorias();
@@ -74,7 +74,7 @@ public partial class CategoriaViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            Ocupado = false;
         }
     }
 
@@ -83,7 +83,7 @@ public partial class CategoriaViewModel : ObservableObject
     {
         try
         {
-            IsBusy = true;
+            Ocupado = true;
             var categoria = await _categoriaServicio.ObtenerCategoriaPorId(id);
 
             if (categoria is null)
@@ -107,7 +107,7 @@ public partial class CategoriaViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            Ocupado = false;
         }
     }
 
@@ -121,7 +121,7 @@ public partial class CategoriaViewModel : ObservableObject
 
         try
         {
-            IsBusy = true;
+            Ocupado = true;
             var categoria = new CategoriaDto
             {
                 NombreCategoria = NombreCategoria.Trim(),
@@ -143,7 +143,7 @@ public partial class CategoriaViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            Ocupado = false;
         }
     }
 
@@ -163,7 +163,7 @@ public partial class CategoriaViewModel : ObservableObject
 
         try
         {
-            IsBusy = true;
+            Ocupado = true;
             var categoria = new CategoriaDto
             {
                 IdCategoria = IdCategoria,
@@ -185,7 +185,7 @@ public partial class CategoriaViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            Ocupado = false;
         }
     }
 
@@ -210,7 +210,7 @@ public partial class CategoriaViewModel : ObservableObject
 
         try
         {
-            IsBusy = true;
+            Ocupado = true;
             await _categoriaServicio.EliminarCategoria(IdCategoria);
 
             _logger.LogInformation("Categoría {Id} eliminada.", IdCategoria);
@@ -224,7 +224,7 @@ public partial class CategoriaViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            Ocupado = false;
         }
     }
 

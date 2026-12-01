@@ -74,8 +74,8 @@
                             Command="{Binding AgregarCategoriaCommand}" />
                 </Grid>
 
-                <ActivityIndicator IsRunning="{Binding IsBusy}"
-                                   IsVisible="{Binding IsBusy}"
+                <ActivityIndicator IsRunning="{Binding Ocupado}"
+                                   IsVisible="{Binding Ocupado}"
                                    Color="#0F766E"
                                    HorizontalOptions="Center" />
             </VerticalStackLayout>

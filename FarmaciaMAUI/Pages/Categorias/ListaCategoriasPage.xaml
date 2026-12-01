@@ -95,8 +95,8 @@
                                Spacing="12"
                                HorizontalOptions="End"
                                VerticalOptions="Center">
-            <ActivityIndicator IsRunning="{Binding IsBusy}"
-                               IsVisible="{Binding IsBusy}"
+            <ActivityIndicator IsRunning="{Binding Ocupado}"
+                               IsVisible="{Binding Ocupado}"
                                Color="#0F766E" />
             <Button Text="Agregar categoría"
                     Clicked="AgregarCategoriaBtn_Clicked" />

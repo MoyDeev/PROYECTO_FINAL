@@ -25,7 +25,7 @@ public static class MauiProgram
 
         builder.Services.AddHttpClient<ICategoriaServicio, CategoriaServicio>(client =>
         {
-            client.BaseAddress = new Uri(ApiConfig.BaseUrl);
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 

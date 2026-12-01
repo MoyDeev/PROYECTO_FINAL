@@ -1,5 +1,6 @@
 @FarmaciaAPI_HostAddress = http://localhost:5022/api
 @CategoriaId = 1
+@ProductoId = 1
 
 ### Listar categorías
 GET {{FarmaciaAPI_HostAddress}}/categorias
@@ -31,3 +32,40 @@ Content-Type: application/json
 
 ### Eliminar categoría
 DELETE {{FarmaciaAPI_HostAddress}}/categorias/{{CategoriaId}}
+
+### Listar productos
+GET {{FarmaciaAPI_HostAddress}}/productos
+Accept: application/json
+
+### Obtener producto por id
+GET {{FarmaciaAPI_HostAddress}}/productos/{{ProductoId}}
+Accept: application/json
+
+### Crear producto
+POST {{FarmaciaAPI_HostAddress}}/productos
+Content-Type: application/json
+
+{
+  "idCategoria": {{CategoriaId}},
+  "codigoBarras": "7501234567890",
+  "nombre": "Paracetamol 500 mg",
+  "presentacion": "Caja con 20 tabletas",
+  "precioVenta": 45.50,
+  "activo": true
+}
+
+### Editar producto
+PUT {{FarmaciaAPI_HostAddress}}/productos/{{ProductoId}}
+Content-Type: application/json
+
+{
+  "idCategoria": {{CategoriaId}},
+  "codigoBarras": "7501234567890",
+  "nombre": "Paracetamol 500 mg",
+  "presentacion": "Caja con 20 tabletas",
+  "precioVenta": 49.90,
+  "activo": true
+}
+
+### Eliminar producto
+DELETE {{FarmaciaAPI_HostAddress}}/productos/{{ProductoId}}
