@@ -44,12 +44,14 @@
                              MaximumWidthRequest="700"
                              WidthRequest="680">
 
-            <Label Text="{Binding IdUsuario, StringFormat='Usuario #{0}'}"
+            <Label Text="{Binding Nombre}"
                    FontSize="20"
                    FontAttributes="Bold" />
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Rol" Style="{StaticResource FormLabelStyle}" />
+                <Label Text="Rol" 
+                    Style="{StaticResource FormLabelStyle}" />
+                
                 <Picker Title="Selecciona un rol"
                         ItemsSource="{Binding Roles}"
                         SelectedItem="{Binding RolSeleccionado}" />

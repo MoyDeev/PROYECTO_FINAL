@@ -64,6 +64,12 @@ public partial class UsuarioViewModel : ObservableObject
     partial void OnIdUsuarioChanged(int value)
     {
         OnPropertyChanged(nameof(EsEdicion));
+
+        if (value > 0)
+        {
+            // La propia command captura y muestra cualquier error al usuario.
+            _ = ObtenerUsuarioPorIdCommand.ExecuteAsync(value);
+        }
     }
 
     partial void OnRolSeleccionadoChanged(string? value)
