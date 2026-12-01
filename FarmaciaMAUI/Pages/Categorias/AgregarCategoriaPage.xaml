@@ -74,6 +74,10 @@
                             Command="{Binding AgregarCategoriaCommand}" />
                 </Grid>
 
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="#0F766E"
+                                   HorizontalOptions="Center" />
             </VerticalStackLayout>
         </ScrollView>
     </ContentPage.Content>

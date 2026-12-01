@@ -2,45 +2,43 @@
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="FarmaciaMAUI.Pages.ListaCategoriasPage"
+             x:Class="FarmaciaMAUI.Pages.Categorias.ListaCategoriasPage"
              xmlns:dtos="clr-namespace:FarmaciaMAUI.DTOs"
              xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
              x:DataType="viewmodels:CategoriaViewModel"
-             Title="Categorias">
+             Title="Categorías">
     <ContentPage.Resources>
-        <DataTemplate x:Key="FilaCategoria" x:DataType="dtos:CategoriaDto" >
+        <DataTemplate x:Key="FilaCategoria" x:DataType="dtos:CategoriaDto">
             <VerticalStackLayout Spacing="0">
-                <Grid ColumnDefinitions="2*, 1.5*, 85, Auto" Padding="12,10" ColumnSpacing="8" >
+                <Grid ColumnDefinitions="2*, 1.5*, 85, Auto, Auto" Padding="12,10" ColumnSpacing="8">
                     <Label Grid.Column="0"
                            Text="{Binding NombreCategoria}"
-                           FontAttributes="Bold" HorizontalTextAlignment="Start">
-                    </Label>
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Start" />
                     <Label Grid.Column="1"
                            Text="{Binding Descripcion}"
-                           FontAttributes="Bold" HorizontalTextAlignment="Start"></Label>
-                    <Label Grid.Column="2" 
-                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Start" />
+                    <Label Grid.Column="2"
                            Text="{Binding Activo}"
-                           HorizontalTextAlignment="Start"></Label>
+                           HorizontalTextAlignment="Start" />
                     <Button Grid.Column="3"
                             Text="Consultar"
-                            x:Key="ConcsultarCategoriaBtn"
-                            Clicked="ConsultarCategoriaBtn_Clicked"/>
+                            FontSize="12"
+                            Padding="10,0"
+                            Clicked="ConsultarCategoriaBtn_Clicked" />
+                    <Button Grid.Column="4"
+                            Text="Editar"
+                            FontSize="12"
+                            Padding="10,0"
+                            Clicked="EditarCategoriaBtn_Clicked" />
                 </Grid>
                 <BoxView HeightRequest="1"
                          Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" />
             </VerticalStackLayout>
         </DataTemplate>
     </ContentPage.Resources>
-    
-    
-    <ContentPage.Content>
-    <Grid RowDefinitions="Auto, *, Auto" Padding="16" RowSpacing="12">
-        <Button Grid.Row="2"
-                Text="Agregar categoria"
-                HorizontalOptions="End"
-                Clicked="AgregarCategoriaBtn_Clicked"/>
 
+    <Grid RowDefinitions="Auto, *, Auto" Padding="16" RowSpacing="12">
         <Border Grid.Row="1"
                 StrokeShape="RoundRectangle 8"
                 Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"
@@ -48,35 +46,40 @@
 
             <CollectionView ItemsSource="{Binding ListaCategorias}"
                             ItemTemplate="{StaticResource FilaCategoria}"
-                            SelectionMode="Single">
+                            SelectionMode="None">
                 <CollectionView.Header>
-                    <Grid ColumnDefinitions="2*, 1.5*, 85, Auto"
+                    <Grid ColumnDefinitions="2*, 1.5*, 85, Auto, Auto"
                           Padding="12,12"
                           ColumnSpacing="8"
                           BackgroundColor="{AppThemeBinding Light=#F3F4F6, Dark=#2C2C2C}">
 
                         <Label Grid.Column="0"
-                               Text="Categoria"
+                               Text="Categoría"
                                FontSize="12"
                                FontAttributes="Bold"
-                               HorizontalTextAlignment="Center"/>
+                               HorizontalTextAlignment="Center" />
 
                         <Label Grid.Column="1"
                                Text="Descripción"
                                FontSize="12"
-                               FontAttributes="Bold" 
-                               HorizontalTextAlignment="Center"/>
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" />
 
                         <Label Grid.Column="2"
                                Text="Activo"
                                FontSize="12"
                                FontAttributes="Bold"
-                               HorizontalTextAlignment="Center"
-                               />
+                               HorizontalTextAlignment="Center" />
+
                         <Label Grid.Column="3"
-                               Text="Acciones"
+                               Text="Consultar"
                                FontSize="12"
-                               HorizontalTextAlignment="Center"/>
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Grid.Column="4"
+                               Text="Editar"
+                               FontSize="12"
+                               HorizontalTextAlignment="Center" />
                     </Grid>
                 </CollectionView.Header>
 
@@ -88,9 +91,15 @@
             </CollectionView>
         </Border>
 
+        <HorizontalStackLayout Grid.Row="2"
+                               Spacing="12"
+                               HorizontalOptions="End"
+                               VerticalOptions="Center">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#0F766E" />
+            <Button Text="Agregar categoría"
+                    Clicked="AgregarCategoriaBtn_Clicked" />
+        </HorizontalStackLayout>
     </Grid>
-</ContentPage.Content>
-    
-    
-    
 </ContentPage>

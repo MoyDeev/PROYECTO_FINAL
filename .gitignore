@@ -4,8 +4,13 @@ obj/
 
 # User-specific files
 .vs/
+.idea/
 *.user
 *.suo
 
 # OS-generated files
 .DS_Store
+
+# Local secrets / overrides
+appsettings.*.local.json
+README.md

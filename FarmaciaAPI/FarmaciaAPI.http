@@ -1,6 +1,33 @@
-@FarmaciaAPI_HostAddress = http://localhost:5022
+@FarmaciaAPI_HostAddress = http://localhost:5022/api
+@CategoriaId = 1
 
-GET {{FarmaciaAPI_HostAddress}}/weatherforecast/
+### Listar categorías
+GET {{FarmaciaAPI_HostAddress}}/categorias
 Accept: application/json
 
-###
+### Obtener categoría por id
+GET {{FarmaciaAPI_HostAddress}}/categorias/{{CategoriaId}}
+Accept: application/json
+
+### Crear categoría
+POST {{FarmaciaAPI_HostAddress}}/categorias
+Content-Type: application/json
+
+{
+  "nombreCategoria": "Vitaminas",
+  "descripcion": "Suplementos vitamínicos",
+  "activo": true
+}
+
+### Editar categoría
+PUT {{FarmaciaAPI_HostAddress}}/categorias/{{CategoriaId}}
+Content-Type: application/json
+
+{
+  "nombreCategoria": "Vitaminas y suplementos",
+  "descripcion": "Suplementos vitamínicos y minerales",
+  "activo": true
+}
+
+### Eliminar categoría
+DELETE {{FarmaciaAPI_HostAddress}}/categorias/{{CategoriaId}}

@@ -9,18 +9,14 @@ namespace FarmaciaMAUI.Pages.Categorias;
 
 public partial class AgregarCategoriaPage : ContentPage
 {
-    private readonly CategoriaViewModel _categoriaViewModel;
-    
     public AgregarCategoriaPage(CategoriaViewModel categoriaViewModel)
     {
         InitializeComponent();
-        _categoriaViewModel = categoriaViewModel;
         BindingContext = categoriaViewModel;
     }
 
-    public async void CancelarBtn_Clicked(object sender, EventArgs args)
+    private async void CancelarBtn_Clicked(object? sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync((".."));
+        await Shell.Current.GoToAsync("..");
     }
-    
 }

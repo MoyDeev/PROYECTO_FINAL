@@ -3,22 +3,22 @@
     x:Class="FarmaciaMAUI.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:FarmaciaMAUI"
-    xmlns:pages="clr-namespace:FarmaciaMAUI.Pages"
+    xmlns:pages="clr-namespace:FarmaciaMAUI.Pages.Categorias"
     Title="FarmaciaMAUI"
     FlyoutBehavior="Locked">
 
     <Shell.FlyoutHeader>
-        <VerticalStackLayout Padding="20,24" 
-                             Spacing="4">
-            <Label Text="Farmacia"
-                   TextColor="White"
-                   FontSize="30"
-                   FontAttributes="Bold" />
-            <!-- <Label Text="Panel" -->
-            <!--        TextColor="#99F6E4" -->
-            <!--        FontSize="12" /> -->
-        </VerticalStackLayout>
+        <Grid BackgroundColor="#0F766E" Padding="20,28">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Farmacia"
+                       TextColor="White"
+                       FontSize="30"
+                       FontAttributes="Bold" />
+                <Label Text="Gestión de categorías"
+                       TextColor="#CCFBF1"
+                       FontSize="12" />
+            </VerticalStackLayout>
+        </Grid>
     </Shell.FlyoutHeader>
 
     <FlyoutItem Title="Categorías">
