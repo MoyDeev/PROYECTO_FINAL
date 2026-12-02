@@ -59,9 +59,16 @@
                       ContentTemplate="{DataTemplate usuarios:ListaUsuariosPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Mi cuenta">
+    <FlyoutItem Title="Mi cuenta" x:Name="CuentaItem" Shell.FlyoutItemIsVisible="False">
         <ShellContent Route="MiCuenta"
                       ContentTemplate="{DataTemplate cuenta:MiCuentaPage}" />
     </FlyoutItem>
 
+    <Shell.FlyoutFooter>
+        <VerticalStackLayout Padding="16,8,16,16" Spacing="6">
+            <Button Text="Mi cuenta" Clicked="AbrirCuenta" />
+            <Button Text="Cerrar sesión" Clicked="CerrarSesion" />
+            <Button Text="Salir de la aplicación" Clicked="Salir" />
+        </VerticalStackLayout>
+    </Shell.FlyoutFooter>
 </Shell>
