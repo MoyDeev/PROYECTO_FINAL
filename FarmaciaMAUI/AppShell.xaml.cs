@@ -2,6 +2,7 @@
 using FarmaciaMAUI.Pages.Inventario;
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
+using FarmaciaMAUI.Pages.Sesion;
 using FarmaciaMAUI.Pages.Usuarios;
 using FarmaciaMAUI.Pages.Ventas;
 using FarmaciaMAUI.Services;
@@ -10,8 +11,13 @@ namespace FarmaciaMAUI;
 
 public partial class AppShell : Shell
 {
-    public AppShell(SesionActual sesionActual)
+    private readonly SesionActual _sesionActual;
+    private readonly IniciarSesionPage _inicioSesion;
+
+    public AppShell(SesionActual sesionActual, IniciarSesionPage inicioSesion)
     {
+        _sesionActual = sesionActual;
+        _inicioSesion = inicioSesion;
         InitializeComponent();
 
         // Roles y usuarios solo están disponibles para el administrador.
@@ -36,5 +42,25 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(EditarUsuarioPage), typeof(EditarUsuarioPage));
         Routing.RegisterRoute(nameof(ConsultarUsuarioPage), typeof(ConsultarUsuarioPage));
         Routing.RegisterRoute(nameof(ConsultarVentaPage), typeof(ConsultarVentaPage));
+    }
+
+    private void AbrirCuenta(object? sender, EventArgs e)
+    {
+        CurrentItem = CuentaItem;
+    }
+
+    private void CerrarSesion(object? sender, EventArgs e)
+    {
+        _sesionActual.Limpiar();
+        if (Window is { } ventana)
+        {
+            ventana.Page = _inicioSesion;
+        }
+    }
+
+    private void Salir(object? sender, EventArgs e)
+    {
+        CerrarSesion(sender, e);
+        Application.Current?.Quit();
     }
 }
