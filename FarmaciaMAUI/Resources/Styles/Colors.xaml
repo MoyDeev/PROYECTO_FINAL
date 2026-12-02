@@ -3,12 +3,17 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
+    <Color x:Key="Primary">#17655D</Color>
+    <Color x:Key="PrimaryDark">#8ED6C7</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="Secondary">#D6EEE7</Color>
+    <Color x:Key="SecondaryDarkText">#B1DBD3</Color>
+    <Color x:Key="Tertiary">#124B45</Color>
+    <Color x:Key="AppCanvas">#F3F7F5</Color>
+    <Color x:Key="AppCanvasDark">#172321</Color>
+    <Color x:Key="AppSurfaceDark">#202F2C</Color>
+    <Color x:Key="AppOutline">#CFDBD6</Color>
+    <Color x:Key="AppOutlineDark">#46605A</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

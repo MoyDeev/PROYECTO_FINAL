@@ -5,36 +5,49 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:FarmaciaMAUI.ViewModels"
     x:DataType="vm:IniciarSesionViewModel"
-    Title="Inicio de sesión">
+    Title="Inicio de sesión"
+    BackgroundColor="{AppThemeBinding Light={StaticResource AppCanvas}, Dark={StaticResource AppCanvasDark}}">
 
-    <Grid Padding="24">
-        <VerticalStackLayout
-            HorizontalOptions="Center"
-            VerticalOptions="Center"
-            WidthRequest="320"
-            Spacing="16">
+    <ScrollView>
+        <Grid Padding="24">
+            <Border HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    MaximumWidthRequest="380"
+                    Padding="28"
+                    StrokeShape="RoundRectangle 10"
+                    Stroke="{AppThemeBinding Light={StaticResource AppOutline}, Dark={StaticResource AppOutlineDark}}"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource AppSurfaceDark}}">
+                <VerticalStackLayout Spacing="16">
 
-            <Label Text="Inicio de sesión"
-                   FontSize="28"
-                   FontAttributes="Bold"
-                   HorizontalTextAlignment="Center" />
+                    <Label Text="Inicio de sesión"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
 
-            <Entry Placeholder="Usuario"
-                   Text="{Binding NombreUsuario}" />
-            <Entry Placeholder="Contraseña"
-                   IsPassword="True"
-                   Text="{Binding Password}"
-                   ReturnCommand="{Binding IniciarCommand}" />
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Usuario" FontAttributes="Bold" />
+                        <Entry SemanticProperties.Description="Usuario"
+                               Text="{Binding NombreUsuario}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Contraseña" FontAttributes="Bold" />
+                        <Entry SemanticProperties.Description="Contraseña"
+                               IsPassword="True"
+                               Text="{Binding Password}"
+                               ReturnCommand="{Binding IniciarCommand}" />
+                    </VerticalStackLayout>
 
-            <Button Text="Iniciar" Command="{Binding IniciarCommand}" />
+                    <Button Text="Iniciar sesión" FontAttributes="Bold" Command="{Binding IniciarCommand}" />
 
-            <Label Text="{Binding Mensaje}"
-                   TextColor="Red"
-                   HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding Mensaje}"
+                           TextColor="{AppThemeBinding Light=#B42318, Dark=#FFADA8}"
+                           HorizontalTextAlignment="Center" />
 
-            <ActivityIndicator IsVisible="{Binding Ocupado}"
-                               IsRunning="{Binding Ocupado}"
-                               HorizontalOptions="Center" />
-        </VerticalStackLayout>
-    </Grid>
+                    <ActivityIndicator IsVisible="{Binding Ocupado}"
+                                       IsRunning="{Binding Ocupado}"
+                                       HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </ScrollView>
 </ContentPage>

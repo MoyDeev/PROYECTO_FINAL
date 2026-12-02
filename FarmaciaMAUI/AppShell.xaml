@@ -11,13 +11,33 @@
     xmlns:venta="clr-namespace:FarmaciaMAUI.Pages.Venta"
     xmlns:ventas="clr-namespace:FarmaciaMAUI.Pages.Ventas"
     xmlns:cuenta="clr-namespace:FarmaciaMAUI.Pages.Cuenta"
-    Title="FarmaciaMAUI"
+    Title="Farmacia"
+    FlyoutBackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource AppSurfaceDark}}"
     FlyoutBehavior="Locked">
+
+    <Shell.ItemTemplate>
+        <DataTemplate>
+            <Grid Margin="8,2" Padding="12,8" MinimumHeightRequest="40">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal" />
+                        <VisualState Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor"
+                                        Value="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Tertiary}}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Label Text="{Binding Title}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
 
     <Shell.FlyoutHeader>
         <VerticalStackLayout Padding="20,24" Spacing="4">
             <Label Text="Farmacia"
-                   FontSize="30"
+                   FontSize="26" TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
                    FontAttributes="Bold" />
             <Label Text="Gestión de farmacia"
                    FontSize="12" />
@@ -71,9 +91,9 @@
 
     <Shell.FlyoutFooter>
         <VerticalStackLayout Padding="16,8,16,16" Spacing="6">
-            <Button Text="Mi cuenta" Clicked="AbrirCuenta" />
-            <Button Text="Cerrar sesión" Clicked="CerrarSesion" />
-            <Button Text="Salir de la aplicación" Clicked="Salir" />
+            <Button Style="{StaticResource SecondaryButton}" Text="Mi cuenta" Clicked="AbrirCuenta" />
+            <Button Style="{StaticResource SecondaryButton}" Text="Cerrar sesión" Clicked="CerrarSesion" />
+            <Button Style="{StaticResource SecondaryButton}" Text="Salir de la aplicación" Clicked="Salir" />
         </VerticalStackLayout>
     </Shell.FlyoutFooter>
 </Shell>
