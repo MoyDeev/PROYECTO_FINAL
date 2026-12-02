@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FarmaciaMAUI.Pages.Ventas.ConsultarVentaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dto="clr-namespace:FarmaciaMAUI.DTOs"
+    xmlns:vm="clr-namespace:FarmaciaMAUI.ViewModels"
+    x:DataType="vm:HistorialVentasViewModel"
+    Title="Detalle de venta">
+    <Grid Padding="20,12" RowDefinitions="Auto,*" RowSpacing="12">
+        <VerticalStackLayout Spacing="8">
+            <ActivityIndicator IsVisible="{Binding Ocupado}" IsRunning="{Binding Ocupado}" />
+            <Label Text="{Binding Mensaje}" />
+            <VerticalStackLayout Spacing="4" BindingContext="{Binding Venta}" x:DataType="dto:VentaDto">
+                <Label Text="{Binding IdVenta, StringFormat='Venta #{0}'}" FontAttributes="Bold" FontSize="22" />
+                <Label Text="{Binding FechaVenta, StringFormat='{0:dd/MM/yyyy HH:mm}'}" />
+                <Label Text="{Binding NombreUsuario}" />
+                <Label Text="{Binding Estado}" />
+                <Label Text="{Binding Total, StringFormat='Total: {0:C2}'}" FontAttributes="Bold" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Venta.Detalles}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:DetalleVentaDto">
+                    <Border Padding="12" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding NombreProducto}" FontAttributes="Bold" />
+                            <Label Text="{Binding Cantidad, StringFormat='Cantidad: {0}'}" />
+                            <Label Text="{Binding PrecioUnitario, StringFormat='Precio unitario: {0:C2}'}" />
+                            <Label Text="{Binding Subtotal, StringFormat='Subtotal: {0:C2}'}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lotes}" Spacing="4">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="dto:VentaLoteDto">
+                                        <HorizontalStackLayout Spacing="12">
+                                            <Label Text="{Binding NumeroLote, StringFormat='Lote: {0}'}" />
+                                            <Label Text="{Binding Cantidad, StringFormat='Unidades: {0}'}" />
+                                        </HorizontalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

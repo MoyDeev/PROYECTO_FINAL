@@ -14,16 +14,28 @@ public sealed record DetalleVentaEntradaDto(int IdProducto, int Cantidad);
 
 public sealed record RegistrarVentaDto(int IdUsuario, List<DetalleVentaEntradaDto>? Detalles);
 
-public sealed record DetalleVentaSalidaDto(
+// Resumen de una venta para el historial.
+public sealed record VentaResumenDto(
+    int IdVenta,
+    string NombreUsuario,
+    DateTime FechaVenta,
+    decimal Total,
+    string Estado);
+
+public sealed record VentaLoteDto(string NumeroLote, int Cantidad);
+
+public sealed record DetalleVentaDto(
     int IdProducto,
-    string Nombre,
+    string NombreProducto,
     int Cantidad,
     decimal PrecioUnitario,
-    decimal Subtotal);
+    decimal Subtotal,
+    List<VentaLoteDto> Lotes);
 
 public sealed record VentaDto(
     int IdVenta,
+    string NombreUsuario,
     DateTime FechaVenta,
     decimal Total,
     string Estado,
-    List<DetalleVentaSalidaDto> Detalles);
+    List<DetalleVentaDto> Detalles);

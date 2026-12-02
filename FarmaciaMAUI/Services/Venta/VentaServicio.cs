@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FarmaciaMAUI.DTOs;
@@ -10,16 +11,38 @@ public sealed class VentaServicio(HttpClient cliente) : IVentaServicio
 
     public async Task<List<ProductoVentaDto>> ObtenerProductos()
     {
-        var respuesta = await cliente.GetAsync("ventas/productos");
+        using var respuesta = await cliente.GetAsync("ventas/productos");
         await ProductoServicio.AsegurarExitoAsync(respuesta);
 
         return await respuesta.Content.ReadFromJsonAsync<List<ProductoVentaDto>>(OpcionesJson)
             ?? [];
     }
 
+    public async Task<List<VentaResumenDto>> ObtenerVentas()
+    {
+        using var respuesta = await cliente.GetAsync("ventas");
+        await ProductoServicio.AsegurarExitoAsync(respuesta);
+
+        return await respuesta.Content.ReadFromJsonAsync<List<VentaResumenDto>>(OpcionesJson)
+            ?? [];
+    }
+
+    public async Task<VentaDto?> ObtenerVentaPorId(int id)
+    {
+        using var respuesta = await cliente.GetAsync($"ventas/{id}");
+
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        await ProductoServicio.AsegurarExitoAsync(respuesta);
+        return await respuesta.Content.ReadFromJsonAsync<VentaDto>(OpcionesJson);
+    }
+
     public async Task<VentaDto> RegistrarVenta(RegistrarVentaDto venta)
     {
-        var respuesta = await cliente.PostAsJsonAsync("ventas", venta, OpcionesJson);
+        using var respuesta = await cliente.PostAsJsonAsync("ventas", venta, OpcionesJson);
         await ProductoServicio.AsegurarExitoAsync(respuesta);
 
         return await respuesta.Content.ReadFromJsonAsync<VentaDto>(OpcionesJson)

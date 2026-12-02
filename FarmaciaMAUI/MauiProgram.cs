@@ -6,6 +6,7 @@ using FarmaciaMAUI.Pages.Roles;
 using FarmaciaMAUI.Pages.Sesion;
 using FarmaciaMAUI.Pages.Usuarios;
 using FarmaciaMAUI.Pages.Venta;
+using FarmaciaMAUI.Pages.Ventas;
 using FarmaciaMAUI.Services;
 using FarmaciaMAUI.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -109,6 +110,11 @@ public static class MauiProgram
         // Punto de venta
         builder.Services.AddTransient<PuntoDeVentaViewModel>();
         builder.Services.AddTransient<PuntoDeVentaPage>();
+
+        // Historial de ventas
+        builder.Services.AddTransient<HistorialVentasViewModel>();
+        builder.Services.AddTransient<HistorialVentasPage>();
+        builder.Services.AddTransient<ConsultarVentaPage>();
 
         // Inicio de sesión
         builder.Services.AddTransient<IniciarSesionViewModel>();
