@@ -1,14 +1,19 @@
-﻿namespace FarmaciaMAUI;
+﻿using FarmaciaMAUI.Pages.Sesion;
+
+namespace FarmaciaMAUI;
 
 public partial class App : Application
 {
-    public App()
+    private readonly IniciarSesionPage _iniciarSesionPage;
+
+    public App(IniciarSesionPage iniciarSesionPage)
     {
         InitializeComponent();
+        _iniciarSesionPage = iniciarSesionPage;
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new AppShell());
+        return new Window(_iniciarSesionPage);
     }
 }

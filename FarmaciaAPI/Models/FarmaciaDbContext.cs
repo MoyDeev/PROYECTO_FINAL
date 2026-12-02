@@ -129,6 +129,7 @@ public partial class FarmaciaDbContext : DbContext
             entity.Property(e => e.Correo).HasMaxLength(150);
             entity.Property(e => e.FechaRegistro).HasDefaultValueSql("(sysdatetime())");
             entity.Property(e => e.Nombre).HasMaxLength(100);
+            entity.Property(e => e.NombreUsuario).HasMaxLength(200);
             entity.Property(e => e.Password).HasMaxLength(255);
 
             entity.HasOne(d => d.IdRolNavigation).WithMany(p => p.Usuario)

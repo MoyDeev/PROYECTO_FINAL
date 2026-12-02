@@ -6,6 +6,7 @@ public class UsuarioDto
     public int IdRol { get; set; }
     public string NombreRol { get; set; } = "";
     public string Nombre { get; set; } = "";
+    public string? NombreUsuario { get; set; }
     public string Correo { get; set; } = "";
     public string Password { get; set; } = "";
     public bool Activo { get; set; }

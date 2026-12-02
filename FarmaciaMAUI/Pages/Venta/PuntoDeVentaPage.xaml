@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FarmaciaMAUI.Pages.Venta.PuntoDeVentaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dto="clr-namespace:FarmaciaMAUI.DTOs"
+    xmlns:vm="clr-namespace:FarmaciaMAUI.ViewModels"
+    x:DataType="vm:PuntoDeVentaViewModel"
+    Title="Punto de venta">
+
+    <Grid ColumnDefinitions="3*, 2*" ColumnSpacing="16" Padding="16">
+
+        <!-- Catálogo de productos vendibles -->
+        <Grid Grid.Column="0" RowDefinitions="Auto, Auto, *" RowSpacing="10">
+            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Punto de venta" FontSize="24" FontAttributes="Bold" />
+                    <Label Text="{Binding Cajero, StringFormat='Cajero: {0}'}" FontSize="13" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="Actualizar"
+                        FontSize="12"
+                        Padding="12,0"
+                        VerticalOptions="Center"
+                        Command="{Binding CargarCommand}" />
+            </Grid>
+
+            <SearchBar Grid.Row="1"
+                       Placeholder="Buscar por nombre o código de barras"
+                       Text="{Binding TextoBusqueda}"
+                       SearchButtonPressed="BuscarProducto_SearchButtonPressed" />
+
+            <Border Grid.Row="2"
+                    StrokeShape="RoundRectangle 8"
+                    Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"
+                    StrokeThickness="1">
+                <CollectionView ItemsSource="{Binding Productos}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="No hay productos que coincidan con la búsqueda."
+                               Padding="16" />
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:ProductoVentaDto">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="*, Auto" Padding="12,10" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Nombre}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Presentacion}" FontSize="12" />
+                                        <Label FontSize="12"
+                                               Text="{Binding PrecioVenta, StringFormat='Precio: {0:C2}'}" />
+                                        <Label FontSize="12"
+                                               Text="{Binding ExistenciaVendible, StringFormat='Existencia vendible: {0}'}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1"
+                                            Text="Agregar"
+                                            FontSize="12"
+                                            Padding="12,0"
+                                            VerticalOptions="Center"
+                                            Clicked="AgregarProductoBtn_Clicked" />
+                                </Grid>
+                                <BoxView HeightRequest="1"
+                                         Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+        </Grid>
+
+        <!-- Carrito de la venta actual -->
+        <Border Grid.Column="1"
+                StrokeShape="RoundRectangle 8"
+                Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"
+                StrokeThickness="1">
+            <Grid RowDefinitions="Auto, *, Auto" Padding="12" RowSpacing="10">
+                <Label Text="Venta actual" FontSize="20" FontAttributes="Bold" />
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding Carrito}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="El carrito está vacío." Padding="12" />
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LineaVenta">
+                            <VerticalStackLayout Spacing="0">
+                                <VerticalStackLayout Padding="8,10" Spacing="4">
+                                    <Label Text="{Binding Nombre}" FontAttributes="Bold" />
+                                    <Label FontSize="12"
+                                           Text="{Binding PrecioVenta, StringFormat='Precio: {0:C2}'}" />
+                                    <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto" ColumnSpacing="8">
+                                        <Button Text="−"
+                                                FontSize="14"
+                                                WidthRequest="36"
+                                                HeightRequest="32"
+                                                Padding="0"
+                                                Clicked="DisminuirBtn_Clicked" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Cantidad}"
+                                               WidthRequest="30"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalTextAlignment="Center" />
+                                        <Button Grid.Column="2"
+                                                Text="+"
+                                                FontSize="14"
+                                                WidthRequest="36"
+                                                HeightRequest="32"
+                                                Padding="0"
+                                                Clicked="AumentarBtn_Clicked" />
+                                        <Label Grid.Column="3"
+                                               Text="{Binding Subtotal, StringFormat='Importe: {0:C2}'}"
+                                               HorizontalTextAlignment="End"
+                                               VerticalTextAlignment="Center" />
+                                        <Button Grid.Column="4"
+                                                Text="Quitar"
+                                                FontSize="11"
+                                                Padding="8,0"
+                                                Clicked="QuitarBtn_Clicked" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                                <BoxView HeightRequest="1"
+                                         Color="{AppThemeBinding Light=#E0E0E0, Dark=#333333}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <VerticalStackLayout Grid.Row="2" Spacing="8">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="{Binding Articulos, StringFormat='Artículos: {0}'}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Total, StringFormat='Total: {0:C2}'}"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                    </Grid>
+
+                    <Label Text="{Binding Mensaje}" FontSize="12" />
+
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                        <Button Text="Cancelar"
+                                Command="{Binding LimpiarCommand}"
+                                BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#374151}" />
+                        <Button Grid.Column="1"
+                                Text="Cobrar"
+                                Command="{Binding CobrarCommand}"
+                                BackgroundColor="#0F766E"
+                                TextColor="White"
+                                FontAttributes="Bold" />
+                    </Grid>
+
+                    <ActivityIndicator IsVisible="{Binding Ocupado}"
+                                       IsRunning="{Binding Ocupado}"
+                                       HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

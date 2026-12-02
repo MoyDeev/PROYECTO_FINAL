@@ -7,6 +7,7 @@ public sealed record UsuarioDto(
     int IdRol,
     string NombreRol,
     string Nombre,
+    string? NombreUsuario,
     string Correo,
     bool Activo,
     DateTime FechaRegistro);
@@ -19,6 +20,10 @@ public sealed class CrearUsuarioDto
     [Required(ErrorMessage = "El nombre es obligatorio.")]
     [StringLength(100, ErrorMessage = "El nombre no puede superar los 100 caracteres.")]
     public string Nombre { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "El nombre de usuario es obligatorio.")]
+    [StringLength(200, ErrorMessage = "El nombre de usuario no puede superar los 200 caracteres.")]
+    public string NombreUsuario { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El correo es obligatorio.")]
     [StringLength(150, ErrorMessage = "El correo no puede superar los 150 caracteres.")]

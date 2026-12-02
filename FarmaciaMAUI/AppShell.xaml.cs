@@ -1,4 +1,5 @@
 ﻿using FarmaciaMAUI.Pages.Categorias;
+using FarmaciaMAUI.Pages.Inventario;
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
 using FarmaciaMAUI.Pages.Usuarios;
@@ -18,6 +19,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(AgregarProductoPage), typeof(AgregarProductoPage));
         Routing.RegisterRoute(nameof(EditarProductoPage), typeof(EditarProductoPage));
         Routing.RegisterRoute(nameof(ConsultarProductoPage), typeof(ConsultarProductoPage));
+
+        Routing.RegisterRoute(nameof(InventarioPage), typeof(InventarioPage));
 
         Routing.RegisterRoute(nameof(AgregarRolPage), typeof(AgregarRolPage));
         Routing.RegisterRoute(nameof(EditarRolPage), typeof(EditarRolPage));

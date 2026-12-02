@@ -1,8 +1,18 @@
 @FarmaciaAPI_HostAddress = http://localhost:5022/api
 @CategoriaId = 1
 @ProductoId = 1
+@LoteIdProducto = 1
 @RolId = 1
 @UsuarioId = 1
+
+### Iniciar sesión
+POST {{FarmaciaAPI_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "password": "admin123"
+}
 
 ### Listar categorías
 GET {{FarmaciaAPI_HostAddress}}/categorias
@@ -114,6 +124,7 @@ Content-Type: application/json
 {
   "idRol": 2,
   "nombre": "María López",
+  "nombreUsuario": "maria.lopez",
   "correo": "maria.lopez@farmacia.local",
   "password": "temporal123",
   "activo": true
@@ -126,6 +137,7 @@ Content-Type: application/json
 {
   "idRol": 2,
   "nombre": "María López",
+  "nombreUsuario": "maria.lopez",
   "correo": "maria.lopez@farmacia.local",
   "password": "temporal456",
   "activo": false
@@ -133,3 +145,38 @@ Content-Type: application/json
 
 ### Eliminar usuario
 DELETE {{FarmaciaAPI_HostAddress}}/usuarios/{{UsuarioId}}
+
+### Listar lotes
+GET {{FarmaciaAPI_HostAddress}}/lotes
+Accept: application/json
+
+### Listar lotes por producto
+GET {{FarmaciaAPI_HostAddress}}/lotes?idProducto={{LoteIdProducto}}
+Accept: application/json
+
+### Registrar lote
+POST {{FarmaciaAPI_HostAddress}}/lotes
+Content-Type: application/json
+
+{
+  "idProducto": {{LoteIdProducto}},
+  "numeroLote": "LOT-2026-001",
+  "fechaEntrada": "2026-12-01",
+  "fechaCaducidad": "2027-12-01",
+  "cantidadDisponible": 100
+}
+
+### Productos vendibles para el punto de venta
+GET {{FarmaciaAPI_HostAddress}}/ventas/productos
+Accept: application/json
+
+### Registrar venta
+POST {{FarmaciaAPI_HostAddress}}/ventas
+Content-Type: application/json
+
+{
+  "idUsuario": {{UsuarioId}},
+  "detalles": [
+    { "idProducto": {{LoteIdProducto}}, "cantidad": 2 }
+  ]
+}

@@ -3,7 +3,7 @@ using FarmaciaMAUI.DTOs;
 
 namespace FarmaciaMAUI.Services;
 
-public sealed class LoteServicio(HttpClient cliente)
+public sealed class LoteServicio(HttpClient cliente) : ILoteServicio
 {
     public async Task<List<LoteDto>> ObtenerLotes()
     {

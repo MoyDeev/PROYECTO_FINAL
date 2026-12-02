@@ -36,6 +36,11 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
+                <Label Text="Nombre de usuario" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding NombreUsuario}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
                 <Label Text="Correo" Style="{StaticResource FormLabelStyle}" />
                 <Entry Text="{Binding Correo}" IsReadOnly="True" />
             </VerticalStackLayout>

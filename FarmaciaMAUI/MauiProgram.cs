@@ -3,7 +3,9 @@ using FarmaciaMAUI.Pages.Categorias;
 using FarmaciaMAUI.Pages.Inventario;
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
+using FarmaciaMAUI.Pages.Sesion;
 using FarmaciaMAUI.Pages.Usuarios;
+using FarmaciaMAUI.Pages.Venta;
 using FarmaciaMAUI.Services;
 using FarmaciaMAUI.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -39,6 +41,12 @@ public static class MauiProgram
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        builder.Services.AddHttpClient<ILoteServicio, LoteServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
         builder.Services.AddHttpClient<IRolServicio, RolServicio>(client =>
         {
             client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
@@ -50,6 +58,21 @@ public static class MauiProgram
             client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
             client.Timeout = TimeSpan.FromSeconds(30);
         });
+
+        builder.Services.AddHttpClient<ISesionServicio, SesionServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
+        builder.Services.AddHttpClient<IVentaServicio, VentaServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
+        // Datos del usuario autenticado durante la sesión actual
+        builder.Services.AddSingleton<SesionActual>();
 
         // Categorías
         builder.Services.AddTransient<CategoriaViewModel>();
@@ -79,13 +102,17 @@ public static class MauiProgram
         builder.Services.AddTransient<EditarUsuarioPage>();
         builder.Services.AddTransient<ConsultarUsuarioPage>();
 
-        builder.Services.AddHttpClient<LoteServicio>(client =>
-        {
-            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
-            client.Timeout = TimeSpan.FromSeconds(30);
-        });
+        // Lotes e inventario
         builder.Services.AddTransient<InventarioViewModel>();
         builder.Services.AddTransient<InventarioPage>();
+
+        // Punto de venta
+        builder.Services.AddTransient<PuntoDeVentaViewModel>();
+        builder.Services.AddTransient<PuntoDeVentaPage>();
+
+        // Inicio de sesión
+        builder.Services.AddTransient<IniciarSesionViewModel>();
+        builder.Services.AddTransient<IniciarSesionPage>();
 
         return builder.Build();
     }

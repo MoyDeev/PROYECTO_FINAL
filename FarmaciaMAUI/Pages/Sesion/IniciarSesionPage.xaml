@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FarmaciaMAUI.Pages.Sesion.IniciarSesionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:FarmaciaMAUI.ViewModels"
+    x:DataType="vm:IniciarSesionViewModel"
+    Title="Inicio de sesión">
+
+    <Grid Padding="24">
+        <VerticalStackLayout
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            WidthRequest="320"
+            Spacing="16">
+
+            <Label Text="Inicio de sesión"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center" />
+
+            <Entry Placeholder="Usuario"
+                   Text="{Binding NombreUsuario}" />
+            <Entry Placeholder="Contraseña"
+                   IsPassword="True"
+                   Text="{Binding Password}"
+                   ReturnCommand="{Binding IniciarCommand}" />
+
+            <Button Text="Iniciar" Command="{Binding IniciarCommand}" />
+
+            <Label Text="{Binding Mensaje}"
+                   TextColor="Red"
+                   HorizontalTextAlignment="Center" />
+
+            <ActivityIndicator IsVisible="{Binding Ocupado}"
+                               IsRunning="{Binding Ocupado}"
+                               HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

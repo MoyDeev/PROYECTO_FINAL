@@ -30,6 +30,7 @@ public class UsuarioController : ControllerBase
                 u.IdRol,
                 u.IdRolNavigation.NombreRol,
                 u.Nombre,
+                u.NombreUsuario,
                 u.Correo,
                 u.Activo,
                 u.FechaRegistro))
@@ -50,6 +51,7 @@ public class UsuarioController : ControllerBase
                 u.IdRol,
                 u.IdRolNavigation.NombreRol,
                 u.Nombre,
+                u.NombreUsuario,
                 u.Correo,
                 u.Activo,
                 u.FechaRegistro))
@@ -67,7 +69,7 @@ public class UsuarioController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> AgregarUsuario([FromBody] CrearUsuarioDto dto)
     {
-        if (!ValidarDatos(dto, out var nombre, out var correo, out var contrasena, out var error))
+        if (!ValidarDatos(dto, out var nombre, out var nombreUsuario, out var correo, out var contrasena, out var error))
         {
             return BadRequest(error);
         }
@@ -81,6 +83,11 @@ public class UsuarioController : ControllerBase
             return BadRequest(new { mensaje = "El rol seleccionado no existe." });
         }
 
+        if (await _context.Usuario.AnyAsync(u => u.NombreUsuario == nombreUsuario))
+        {
+            return Conflict(new { mensaje = $"Ya existe un usuario con el nombre de usuario '{nombreUsuario}'." });
+        }
+
         if (await _context.Usuario.AnyAsync(u => u.Correo == correo))
         {
             return Conflict(new { mensaje = $"Ya existe un usuario con el correo '{correo}'." });
@@ -90,6 +97,7 @@ public class UsuarioController : ControllerBase
         {
             IdRol = dto.IdRol,
             Nombre = nombre,
+            NombreUsuario = nombreUsuario,
             Correo = correo,
             Password = contrasena,
             Activo = dto.Activo
@@ -116,7 +124,7 @@ public class UsuarioController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> EditarUsuario(int id, [FromBody] CrearUsuarioDto dto)
     {
-        if (!ValidarDatos(dto, out var nombre, out var correo, out var contrasena, out var error))
+        if (!ValidarDatos(dto, out var nombre, out var nombreUsuario, out var correo, out var contrasena, out var error))
         {
             return BadRequest(error);
         }
@@ -136,6 +144,11 @@ public class UsuarioController : ControllerBase
             return BadRequest(new { mensaje = "El rol seleccionado no existe." });
         }
 
+        if (await _context.Usuario.AnyAsync(u => u.NombreUsuario == nombreUsuario && u.IdUsuario != id))
+        {
+            return Conflict(new { mensaje = $"Ya existe un usuario con el nombre de usuario '{nombreUsuario}'." });
+        }
+
         if (await _context.Usuario.AnyAsync(u => u.Correo == correo && u.IdUsuario != id))
         {
             return Conflict(new { mensaje = $"Ya existe un usuario con el correo '{correo}'." });
@@ -143,6 +156,7 @@ public class UsuarioController : ControllerBase
 
         usuario.IdRol = dto.IdRol;
         usuario.Nombre = nombre;
+        usuario.NombreUsuario = nombreUsuario;
         usuario.Correo = correo;
         usuario.Password = contrasena;
         usuario.Activo = dto.Activo;
@@ -201,11 +215,13 @@ public class UsuarioController : ControllerBase
     private static bool ValidarDatos(
         CrearUsuarioDto dto,
         out string nombre,
+        out string nombreUsuario,
         out string correo,
         out string contrasena,
         out object error)
     {
         nombre = dto.Nombre?.Trim() ?? string.Empty;
+        nombreUsuario = dto.NombreUsuario?.Trim() ?? string.Empty;
         correo = dto.Correo?.Trim() ?? string.Empty;
         contrasena = dto.Password ?? string.Empty;
 
@@ -218,6 +234,18 @@ public class UsuarioController : ControllerBase
         if (nombre.Length > 100)
         {
             error = new { mensaje = "El nombre no puede superar los 100 caracteres." };
+            return false;
+        }
+
+        if (nombreUsuario.Length == 0)
+        {
+            error = new { mensaje = "El nombre de usuario es obligatorio." };
+            return false;
+        }
+
+        if (nombreUsuario.Length > 200)
+        {
+            error = new { mensaje = "El nombre de usuario no puede superar los 200 caracteres." };
             return false;
         }
 
@@ -255,6 +283,7 @@ public class UsuarioController : ControllerBase
             usuario.IdRol,
             nombreRol,
             usuario.Nombre,
+            usuario.NombreUsuario,
             usuario.Correo,
             usuario.Activo,
             usuario.FechaRegistro);

@@ -6,7 +6,7 @@ using FarmaciaMAUI.Services;
 namespace FarmaciaMAUI.ViewModels;
 
 public partial class InventarioViewModel(
-    LoteServicio loteServicio,
+    ILoteServicio loteServicio,
     IProductoServicio productoServicio) : ObservableObject
 {
     private List<LoteDto> todosLosLotes = [];

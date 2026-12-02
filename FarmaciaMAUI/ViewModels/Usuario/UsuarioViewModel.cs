@@ -42,6 +42,9 @@ public partial class UsuarioViewModel : ObservableObject
     private string nombre = string.Empty;
 
     [ObservableProperty]
+    private string nombreUsuario = string.Empty;
+
+    [ObservableProperty]
     private string correo = string.Empty;
 
     [ObservableProperty]
@@ -159,6 +162,7 @@ public partial class UsuarioViewModel : ObservableObject
             IdRol = usuario.IdRol;
             NombreRol = usuario.NombreRol;
             Nombre = usuario.Nombre;
+            NombreUsuario = usuario.NombreUsuario ?? string.Empty;
             Correo = usuario.Correo;
             Activo = usuario.Activo;
             FechaRegistro = usuario.FechaRegistro;
@@ -297,6 +301,7 @@ public partial class UsuarioViewModel : ObservableObject
     {
         IdRol = IdRol,
         Nombre = Nombre.Trim(),
+        NombreUsuario = NombreUsuario.Trim(),
         Correo = Correo.Trim(),
         Password = Password,
         Activo = Activo
@@ -314,6 +319,18 @@ public partial class UsuarioViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(Nombre))
         {
             await Shell.Current.DisplayAlertAsync("Aviso", "El nombre del usuario es obligatorio.", "OK");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(NombreUsuario))
+        {
+            await Shell.Current.DisplayAlertAsync("Aviso", "El nombre de usuario es obligatorio.", "OK");
+            return false;
+        }
+
+        if (NombreUsuario.Trim().Length > 200)
+        {
+            await Shell.Current.DisplayAlertAsync("Aviso", "El nombre de usuario no puede superar los 200 caracteres.", "OK");
             return false;
         }
 
@@ -344,6 +361,7 @@ public partial class UsuarioViewModel : ObservableObject
         IdRol = 0;
         NombreRol = string.Empty;
         Nombre = string.Empty;
+        NombreUsuario = string.Empty;
         Correo = string.Empty;
         Password = string.Empty;
         Activo = true;
