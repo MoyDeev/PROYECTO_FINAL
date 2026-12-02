@@ -43,20 +43,39 @@
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="dto:ProductoVentaDto">
                             <VerticalStackLayout Spacing="0">
+                                <VerticalStackLayout.Resources>
+                                    <Style TargetType="Label">
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding SinExistencia}"
+                                                         Value="True">
+                                                <Setter Property="TextColor" Value="#B91C1C" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </VerticalStackLayout.Resources>
+
                                 <Grid ColumnDefinitions="*, Auto" Padding="12,10" ColumnSpacing="12">
                                     <VerticalStackLayout Spacing="2">
                                         <Label Text="{Binding Nombre}" FontAttributes="Bold" />
+                                        <Label Text="{Binding CodigoBarras, StringFormat='SKU: {0}'}"
+                                               FontSize="12" />
                                         <Label Text="{Binding Presentacion}" FontSize="12" />
                                         <Label FontSize="12"
                                                Text="{Binding PrecioVenta, StringFormat='Precio: {0:C2}'}" />
                                         <Label FontSize="12"
                                                Text="{Binding ExistenciaVendible, StringFormat='Existencia vendible: {0}'}" />
+                                        <Label Text="Sin existencia"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               IsVisible="{Binding SinExistencia}" />
                                     </VerticalStackLayout>
                                     <Button Grid.Column="1"
                                             Text="Agregar"
                                             FontSize="12"
                                             Padding="12,0"
                                             VerticalOptions="Center"
+                                            IsEnabled="{Binding TieneExistencia}"
                                             Clicked="AgregarProductoBtn_Clicked" />
                                 </Grid>
                                 <BoxView HeightRequest="1"
@@ -68,7 +87,7 @@
             </Border>
         </Grid>
 
-        <!-- Carrito de la venta actual -->
+        <!-- Carrito -->
         <Border Grid.Column="1"
                 StrokeShape="RoundRectangle 8"
                 Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"

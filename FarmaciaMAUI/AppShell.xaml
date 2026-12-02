@@ -64,9 +64,4 @@
                       ContentTemplate="{DataTemplate cuenta:MiCuentaPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Cambiar contraseña">
-        <ShellContent Route="CambiarContrasena"
-                      ContentTemplate="{DataTemplate cuenta:CambiarContrasenaPage}" />
-    </FlyoutItem>
-
 </Shell>
