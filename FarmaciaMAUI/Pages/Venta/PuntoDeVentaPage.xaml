@@ -142,7 +142,7 @@
                                 BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#374151}" />
                         <Button Grid.Column="1"
                                 Text="Cobrar"
-                                Command="{Binding CobrarCommand}"
+                                Command="{Binding AbrirCobroCommand}"
                                 BackgroundColor="#0F766E"
                                 TextColor="White"
                                 FontAttributes="Bold" />
@@ -154,5 +154,154 @@
                 </VerticalStackLayout>
             </Grid>
         </Border>
+
+        <!-- Ventana emergente de cobro -->
+        <Grid Grid.ColumnSpan="2"
+              Margin="-16"
+              IsVisible="{Binding CobroVisible}"
+              BackgroundColor="#99000000">
+            <Border WidthRequest="380"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Padding="20"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light=#CCCCCC, Dark=#444444}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1F2937}">
+
+                <VerticalStackLayout Spacing="14">
+
+                    <!-- Captura del efectivo recibido -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding MostrarCaptura}">
+                        <Label Text="Cobro"
+                               FontSize="20"
+                               FontAttributes="Bold" />
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Text="Total a pagar" VerticalTextAlignment="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding Total, StringFormat='{0:C2}'}"
+                                   FontSize="18"
+                                   FontAttributes="Bold" />
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Efectivo recibido" FontSize="12" />
+                            <Entry x:Name="EntradaEfectivo"
+                                   Text="{Binding EfectivoRecibido}"
+                                   Keyboard="Numeric"
+                                   Placeholder="0.00"
+                                   FontSize="18"
+                                   Completed="ConfirmarCobro_Completed" />
+                        </VerticalStackLayout>
+
+                        <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
+                            <Button Text="Exacto"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    Margin="0,0,8,8"
+                                    Command="{Binding UsarExactoCommand}" />
+                            <Button Text="$50"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    Margin="0,0,8,8"
+                                    Command="{Binding UsarMontoCommand}"
+                                    CommandParameter="50" />
+                            <Button Text="$100"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    Margin="0,0,8,8"
+                                    Command="{Binding UsarMontoCommand}"
+                                    CommandParameter="100" />
+                            <Button Text="$200"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    Margin="0,0,8,8"
+                                    Command="{Binding UsarMontoCommand}"
+                                    CommandParameter="200" />
+                            <Button Text="$500"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    Margin="0,0,8,8"
+                                    Command="{Binding UsarMontoCommand}"
+                                    CommandParameter="500" />
+                        </FlexLayout>
+
+                        <Border IsVisible="{Binding MostrarCambio}"
+                                Padding="12"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                BackgroundColor="#ECFDF5">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Cambio"
+                                       TextColor="#065F46"
+                                       VerticalTextAlignment="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Cambio, StringFormat='{0:C2}'}"
+                                       TextColor="#065F46"
+                                       FontSize="22"
+                                       FontAttributes="Bold" />
+                            </Grid>
+                        </Border>
+
+                        <Label IsVisible="{Binding MostrarFaltante}"
+                               Text="{Binding Faltante, StringFormat='Faltan: {0:C2}'}"
+                               TextColor="#B91C1C"
+                               FontAttributes="Bold" />
+
+                        <Label IsVisible="{Binding HayMensaje}"
+                               Text="{Binding Mensaje}"
+                               FontSize="12"
+                               TextColor="#B91C1C" />
+
+                        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <Button Text="Cancelar"
+                                    Command="{Binding CerrarCobroCommand}"
+                                    BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#374151}" />
+                            <Button Grid.Column="1"
+                                    Text="Registrar venta"
+                                    Command="{Binding ConfirmarCobroCommand}"
+                                    IsEnabled="{Binding PuedeRegistrar}"
+                                    BackgroundColor="#0F766E"
+                                    TextColor="White"
+                                    FontAttributes="Bold" />
+                        </Grid>
+
+                        <ActivityIndicator IsVisible="{Binding Registrando}"
+                                           IsRunning="{Binding Registrando}"
+                                           HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Venta registrada: se muestra el cambio a entregar -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding MostrarExito}">
+                        <Label Text="Venta registrada"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#0F766E" />
+
+                        <Label Text="{Binding Mensaje}" FontSize="12" />
+
+                        <Border Padding="16"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                BackgroundColor="#ECFDF5">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Cambio a entregar" FontSize="12" TextColor="#065F46" />
+                                <Label Text="{Binding Cambio, StringFormat='{0:C2}'}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       TextColor="#065F46" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Button Text="Listo"
+                                Command="{Binding CerrarCobroCommand}"
+                                BackgroundColor="#0F766E"
+                                TextColor="White"
+                                FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>
