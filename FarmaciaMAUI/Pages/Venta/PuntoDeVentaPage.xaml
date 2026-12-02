@@ -6,7 +6,7 @@
     xmlns:dto="clr-namespace:FarmaciaMAUI.DTOs"
     xmlns:vm="clr-namespace:FarmaciaMAUI.ViewModels"
     x:DataType="vm:PuntoDeVentaViewModel"
-    Title="Punto de venta">
+    Title="Punto de venta ">
 
     <Grid ColumnDefinitions="3*, 2*" ColumnSpacing="16" Padding="16">
 
