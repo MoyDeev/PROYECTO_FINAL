@@ -4,6 +4,7 @@ using FarmaciaMAUI.Pages.Inventario;
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
 using FarmaciaMAUI.Pages.Usuarios;
+using FarmaciaMAUI.Pages.Ventas;
 using FarmaciaMAUI.Services;
 using FarmaciaMAUI.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -86,6 +87,17 @@ public static class MauiProgram
         });
         builder.Services.AddTransient<InventarioViewModel>();
         builder.Services.AddTransient<InventarioPage>();
+
+        builder.Services.AddHttpClient<IVentaServicio, VentaServicio>(client =>
+        {
+            client.BaseAddress = new Uri(ConfiguracionApi.UrlBase);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        builder.Services.AddTransient<VentaViewModel>();
+        builder.Services.AddTransient<HistorialVentasViewModel>();
+        builder.Services.AddTransient<VentaPage>();
+        builder.Services.AddTransient<HistorialVentasPage>();
+        builder.Services.AddTransient<ConsultarVentaPage>();
 
         return builder.Build();
     }

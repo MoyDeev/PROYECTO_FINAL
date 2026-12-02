@@ -2,6 +2,7 @@
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
 using FarmaciaMAUI.Pages.Usuarios;
+using FarmaciaMAUI.Pages.Ventas;
 
 namespace FarmaciaMAUI;
 
@@ -26,5 +27,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(AgregarUsuarioPage), typeof(AgregarUsuarioPage));
         Routing.RegisterRoute(nameof(EditarUsuarioPage), typeof(EditarUsuarioPage));
         Routing.RegisterRoute(nameof(ConsultarUsuarioPage), typeof(ConsultarUsuarioPage));
+        Routing.RegisterRoute(nameof(ConsultarVentaPage), typeof(ConsultarVentaPage));
     }
 }

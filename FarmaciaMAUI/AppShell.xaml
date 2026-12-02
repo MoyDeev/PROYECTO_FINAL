@@ -8,6 +8,7 @@
     xmlns:inventario="clr-namespace:FarmaciaMAUI.Pages.Inventario"
     xmlns:roles="clr-namespace:FarmaciaMAUI.Pages.Roles"
     xmlns:usuarios="clr-namespace:FarmaciaMAUI.Pages.Usuarios"
+    xmlns:ventas="clr-namespace:FarmaciaMAUI.Pages.Ventas"
     Title="FarmaciaMAUI"
     FlyoutBehavior="Locked">
 
@@ -34,6 +35,14 @@
     <FlyoutItem Title="Lotes e inventario">
         <ShellContent Route="Inventario"
                       ContentTemplate="{DataTemplate inventario:InventarioPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Nueva venta">
+        <ShellContent Route="NuevaVenta" ContentTemplate="{DataTemplate ventas:VentaPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Historial de ventas">
+        <ShellContent Route="HistorialVentas" ContentTemplate="{DataTemplate ventas:HistorialVentasPage}" />
     </FlyoutItem>
 
     <FlyoutItem Title="Roles">
