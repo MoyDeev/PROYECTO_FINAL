@@ -6,7 +6,11 @@ public sealed record ProductoVentaDto(
     string Nombre,
     string Presentacion,
     decimal PrecioVenta,
-    int ExistenciaVendible);
+    int ExistenciaVendible)
+{
+    public bool SinExistencia => ExistenciaVendible <= 0;
+    public bool TieneExistencia => ExistenciaVendible > 0;
+}
 
 public sealed record DetalleVentaEntradaDto(int IdProducto, int Cantidad);
 

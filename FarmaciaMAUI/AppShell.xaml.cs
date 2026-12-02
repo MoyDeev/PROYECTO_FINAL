@@ -1,4 +1,5 @@
 ﻿using FarmaciaMAUI.Pages.Categorias;
+using FarmaciaMAUI.Pages.Cuenta;
 using FarmaciaMAUI.Pages.Inventario;
 using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
@@ -42,6 +43,9 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(EditarUsuarioPage), typeof(EditarUsuarioPage));
         Routing.RegisterRoute(nameof(ConsultarUsuarioPage), typeof(ConsultarUsuarioPage));
         Routing.RegisterRoute(nameof(ConsultarVentaPage), typeof(ConsultarVentaPage));
+
+        // Cambiar contraseña se abre desde "Mi cuenta", no desde el menú lateral.
+        Routing.RegisterRoute(nameof(CambiarContrasenaPage), typeof(CambiarContrasenaPage));
     }
 
     private void AbrirCuenta(object? sender, EventArgs e)

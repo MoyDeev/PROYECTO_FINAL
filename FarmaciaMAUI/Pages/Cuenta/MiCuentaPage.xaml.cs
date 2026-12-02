@@ -18,4 +18,9 @@ public partial class MiCuentaPage : ContentPage
         base.OnAppearing();
         await _viewModel.CargarCommand.ExecuteAsync(null);
     }
+
+    private async void CambiarContrasenaBtn_Clicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(CambiarContrasenaPage));
+    }
 }
