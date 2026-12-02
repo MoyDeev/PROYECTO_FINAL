@@ -9,59 +9,77 @@ namespace FarmaciaAPI.Controllers;
 
 [ApiController]
 [Route("api/ventas")]
-public class VentaController : ControllerBase
+public sealed class VentaController(FarmaciaDbContext context) : ControllerBase
 {
-    private readonly FarmaciaDbContext _context;
-
-    public VentaController(FarmaciaDbContext context)
+    // Devuelve los productos activos con existencia vendible (lotes no vencidos).
+    [HttpGet("productos")]
+    public async Task<ActionResult<List<ProductoVentaDto>>> ObtenerProductos(CancellationToken cancellationToken)
     {
-        _context = context;
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+        var productos = await context.Producto
+            .AsNoTracking()
+            .Where(p => p.Activo)
+            .OrderBy(p => p.Nombre)
+            .Select(p => new ProductoVentaDto(
+                p.IdProducto,
+                p.CodigoBarras,
+                p.Nombre,
+                p.Presentacion,
+                p.PrecioVenta,
+                p.Lote
+                    .Where(l => l.FechaCaducidad >= hoy && l.CantidadDisponible > 0)
+                    .Sum(l => (int?)l.CantidadDisponible) ?? 0))
+            .ToListAsync(cancellationToken);
+
+        return Ok(productos);
     }
 
+    // Historial de ventas ordenado de la más reciente a la más antigua.
     [HttpGet]
-    public async Task<ActionResult<List<VentaDto>>> ObtenerVentas(CancellationToken cancellationToken)
+    public async Task<ActionResult<List<VentaResumenDto>>> ObtenerVentas(CancellationToken cancellationToken)
     {
-        return Ok(await _context.Venta.AsNoTracking()
-            .OrderByDescending(venta => venta.FechaVenta)
-            .ThenByDescending(venta => venta.IdVenta)
-            .Select(venta => new VentaDto
-            {
-                IdVenta = venta.IdVenta,
-                NombreUsuario = venta.IdUsuarioNavigation.Nombre,
-                FechaVenta = venta.FechaVenta,
-                Total = venta.Total,
-                Estado = venta.Estado
-            })
+        return Ok(await context.Venta
+            .AsNoTracking()
+            .OrderByDescending(v => v.FechaVenta)
+            .ThenByDescending(v => v.IdVenta)
+            .Select(v => new VentaResumenDto(
+                v.IdVenta,
+                v.IdUsuarioNavigation.Nombre,
+                v.FechaVenta,
+                v.Total,
+                v.Estado))
             .ToListAsync(cancellationToken));
     }
 
+    // Detalle de una venta con sus productos y lotes descontados.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<VentaDto>> ObtenerVentaPorId(int id, CancellationToken cancellationToken)
     {
-        var venta = await _context.Venta.AsNoTracking()
-            .Where(venta => venta.IdVenta == id)
-            .Select(venta => new VentaDto
-            {
-                IdVenta = venta.IdVenta,
-                NombreUsuario = venta.IdUsuarioNavigation.Nombre,
-                FechaVenta = venta.FechaVenta,
-                Total = venta.Total,
-                Estado = venta.Estado,
-                Detalles = venta.DetalleVenta.OrderBy(detalle => detalle.IdDetalleVenta)
-                    .Select(detalle => new DetalleVentaDto
-                    {
-                        NombreProducto = detalle.IdProductoNavigation.Nombre,
-                        Cantidad = detalle.Cantidad,
-                        PrecioUnitario = detalle.PrecioUnitario,
-                        Subtotal = detalle.Subtotal ?? detalle.Cantidad * detalle.PrecioUnitario,
-                        Lotes = detalle.DetalleVentaLote.OrderBy(lote => lote.IdDetalleVentaLote)
-                            .Select(lote => new VentaLoteDto
-                            {
-                                NumeroLote = lote.IdLoteNavigation.NumeroLote,
-                                Cantidad = lote.Cantidad
-                            }).ToList()
-                    }).ToList()
-            })
+        var venta = await context.Venta
+            .AsNoTracking()
+            .Where(v => v.IdVenta == id)
+            .Select(v => new VentaDto(
+                v.IdVenta,
+                v.IdUsuarioNavigation.Nombre,
+                v.FechaVenta,
+                v.Total,
+                v.Estado,
+                v.DetalleVenta
+                    .OrderBy(d => d.IdDetalleVenta)
+                    .Select(d => new DetalleVentaDto(
+                        d.IdProducto,
+                        d.IdProductoNavigation.Nombre,
+                        d.Cantidad,
+                        d.PrecioUnitario,
+                        d.Subtotal ?? d.Cantidad * d.PrecioUnitario,
+                        d.DetalleVentaLote
+                            .OrderBy(l => l.IdDetalleVentaLote)
+                            .Select(l => new VentaLoteDto(
+                                l.IdLoteNavigation.NumeroLote,
+                                l.Cantidad))
+                            .ToList()))
+                    .ToList()))
             .SingleOrDefaultAsync(cancellationToken);
 
         if (venta is null)
@@ -72,124 +90,204 @@ public class VentaController : ControllerBase
         return Ok(venta);
     }
 
+    // Registra una venta, descuenta inventario por FEFO y guarda el desglose por lote.
     [HttpPost]
-    public async Task<ActionResult<VentaDto>> RegistrarVenta(RegistrarVentaDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<VentaDto>> RegistrarVenta(
+        RegistrarVentaDto dto,
+        CancellationToken cancellationToken)
     {
-        if (dto.Productos is null || dto.Productos.Count == 0 ||
-            dto.Productos.Any(item => item is null || item.IdProducto <= 0 || item.Cantidad <= 0))
+        if (dto.IdUsuario <= 0)
         {
-            return BadRequest(new { mensaje = "Agrega productos con cantidades enteras mayores a cero." });
+            return BadRequest(new { mensaje = "El usuario de la venta no es válido." });
         }
 
-        var cantidades = dto.Productos.GroupBy(item => item.IdProducto)
-            .ToDictionary(grupo => grupo.Key, grupo => grupo.Sum(item => (long)item.Cantidad));
-
-        if (cantidades.Values.Any(cantidad => cantidad > int.MaxValue))
+        if (dto.Detalles is null || dto.Detalles.Count == 0)
         {
-            return BadRequest(new { mensaje = "La cantidad solicitada por producto es demasiado grande." });
+            return BadRequest(new { mensaje = "Agrega al menos un producto a la venta." });
         }
 
-        await using var transaccion = await _context.Database
+        // Agrupa líneas repetidas para validar una sola cantidad por producto.
+        var lineas = new Dictionary<int, int>();
+        foreach (var detalle in dto.Detalles)
+        {
+            if (detalle.IdProducto <= 0)
+            {
+                return BadRequest(new { mensaje = "Hay un producto inválido en la venta." });
+            }
+
+            if (detalle.Cantidad <= 0)
+            {
+                return BadRequest(new { mensaje = "La cantidad de cada producto debe ser mayor a cero." });
+            }
+
+            var total = lineas.GetValueOrDefault(detalle.IdProducto) + (long)detalle.Cantidad;
+            if (total > int.MaxValue)
+            {
+                return BadRequest(new { mensaje = "La cantidad solicitada por producto es demasiado grande." });
+            }
+
+            lineas[detalle.IdProducto] = (int)total;
+        }
+
+        await using var transaccion = await context.Database
             .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
         try
         {
-            var usuario = await _context.Usuario.AsNoTracking()
-                .SingleOrDefaultAsync(item => item.IdUsuario == dto.IdUsuario && item.Activo, cancellationToken);
+            var usuario = await context.Usuario
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.IdUsuario == dto.IdUsuario, cancellationToken);
 
-            if (usuario is null)
+            if (usuario is null || !usuario.Activo)
             {
-                return BadRequest(new { mensaje = "Selecciona un usuario activo para registrar la venta." });
+                return BadRequest(new { mensaje = "El usuario de la venta no es válido o está inactivo." });
             }
 
-            var fechaVenta = DateTime.Now;
-            var hoy = DateOnly.FromDateTime(fechaVenta);
-            var idsProductos = cantidades.Keys.ToArray();
-            var productos = await _context.Producto.AsNoTracking()
-                .Where(producto => idsProductos.Contains(producto.IdProducto) && producto.Activo)
-                .OrderBy(producto => producto.IdProducto)
+            var idsProductos = lineas.Keys.ToList();
+            var productos = await context.Producto
+                .Where(p => idsProductos.Contains(p.IdProducto))
+                .ToDictionaryAsync(p => p.IdProducto, cancellationToken);
+
+            if (productos.Count != idsProductos.Count)
+            {
+                return BadRequest(new { mensaje = "Uno o más productos de la venta no existen." });
+            }
+
+            foreach (var (idProducto, _) in lineas)
+            {
+                if (!productos[idProducto].Activo)
+                {
+                    return BadRequest(new
+                    {
+                        mensaje = $"El producto '{productos[idProducto].Nombre}' está inactivo."
+                    });
+                }
+            }
+
+            var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+            // Carga lotes vendibles y los ordena por FEFO: primero el que caduca antes.
+            var lotes = await context.Lote
+                .Where(l => idsProductos.Contains(l.IdProducto)
+                    && l.CantidadDisponible > 0
+                    && l.FechaCaducidad >= hoy)
+                .OrderBy(l => l.IdProducto)
+                .ThenBy(l => l.FechaCaducidad)
+                .ThenBy(l => l.FechaEntrada)
+                .ThenBy(l => l.IdLote)
                 .ToListAsync(cancellationToken);
 
-            if (productos.Count != cantidades.Count)
+            var lotesPorProducto = lotes
+                .GroupBy(l => l.IdProducto)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            // Valida existencia antes de modificar cualquier lote.
+            foreach (var (idProducto, cantidadSolicitada) in lineas)
             {
-                return BadRequest(new { mensaje = "Uno o más productos ya no están activos o no existen." });
+                var disponible = lotesPorProducto.TryGetValue(idProducto, out var lotesProducto)
+                    ? lotesProducto.Sum(l => l.CantidadDisponible)
+                    : 0;
+
+                if (cantidadSolicitada > disponible)
+                {
+                    return BadRequest(new
+                    {
+                        mensaje = $"No hay existencia suficiente de '{productos[idProducto].Nombre}'. Disponible: {disponible}."
+                    });
+                }
             }
 
             var venta = new Venta
             {
-                IdUsuario = usuario.IdUsuario,
-                FechaVenta = fechaVenta,
+                IdUsuario = dto.IdUsuario,
+                FechaVenta = DateTime.Now,
+                Total = 0m,
                 Estado = "Completada"
             };
 
-            foreach (var producto in productos)
+            context.Venta.Add(venta);
+            await context.SaveChangesAsync(cancellationToken);
+
+            var detallesSalida = new List<DetalleVentaDto>();
+
+            foreach (var (idProducto, cantidadSolicitada) in lineas.OrderBy(l => productos[l.Key].Nombre))
             {
-                var faltan = (int)cantidades[producto.IdProducto];
+                var producto = productos[idProducto];
                 var detalle = new DetalleVenta
                 {
-                    IdProducto = producto.IdProducto,
-                    Cantidad = faltan,
+                    IdVenta = venta.IdVenta,
+                    IdProducto = idProducto,
+                    Cantidad = cantidadSolicitada,
                     PrecioUnitario = producto.PrecioVenta
                 };
 
-                venta.Total += detalle.Cantidad * detalle.PrecioUnitario;
-                if (detalle.PrecioUnitario < 0 || venta.Total > 9999999999.99m)
+                context.DetalleVenta.Add(detalle);
+                await context.SaveChangesAsync(cancellationToken);
+
+                var pendiente = cantidadSolicitada;
+                var lotesSalida = new List<VentaLoteDto>();
+
+                foreach (var lote in lotesPorProducto[idProducto])
+                {
+                    if (pendiente == 0)
+                    {
+                        break;
+                    }
+
+                    var tomado = Math.Min(pendiente, lote.CantidadDisponible);
+                    lote.CantidadDisponible -= tomado;
+                    pendiente -= tomado;
+
+                    context.DetalleVentaLote.Add(new DetalleVentaLote
+                    {
+                        IdDetalleVenta = detalle.IdDetalleVenta,
+                        IdLote = lote.IdLote,
+                        Cantidad = tomado
+                    });
+
+                    lotesSalida.Add(new VentaLoteDto(lote.NumeroLote, tomado));
+                }
+
+                var subtotal = cantidadSolicitada * producto.PrecioVenta;
+                if (subtotal < 0 || venta.Total + subtotal > 9999999999.99m)
                 {
                     return BadRequest(new { mensaje = "Revisa los precios y el importe de la venta." });
                 }
 
-                var lotes = await _context.Lote
-                    .Where(lote => lote.IdProducto == producto.IdProducto &&
-                        lote.FechaCaducidad >= hoy && lote.CantidadDisponible > 0)
-                    .OrderBy(lote => lote.FechaCaducidad)
-                    .ThenBy(lote => lote.IdLote)
-                    .ToListAsync(cancellationToken);
-
-                foreach (var lote in lotes)
-                {
-                    var cantidad = Math.Min(faltan, lote.CantidadDisponible);
-                    lote.CantidadDisponible -= cantidad;
-                    detalle.DetalleVentaLote.Add(new DetalleVentaLote
-                    {
-                        IdLote = lote.IdLote,
-                        Cantidad = cantidad
-                    });
-                    faltan -= cantidad;
-
-                    if (faltan == 0)
-                    {
-                        break;
-                    }
-                }
-
-                if (faltan > 0)
-                {
-                    return Conflict(new { mensaje = $"Existencias vendibles insuficientes para {producto.Nombre}." });
-                }
-
-                venta.DetalleVenta.Add(detalle);
+                venta.Total += subtotal;
+                detallesSalida.Add(new DetalleVentaDto(
+                    idProducto,
+                    producto.Nombre,
+                    cantidadSolicitada,
+                    producto.PrecioVenta,
+                    subtotal,
+                    lotesSalida));
             }
 
-            _context.Venta.Add(venta);
-            await _context.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
             await transaccion.CommitAsync(cancellationToken);
 
-            return CreatedAtAction(nameof(ObtenerVentaPorId), new { id = venta.IdVenta }, new VentaDto
-            {
-                IdVenta = venta.IdVenta,
-                NombreUsuario = usuario.Nombre,
-                FechaVenta = venta.FechaVenta,
-                Total = venta.Total,
-                Estado = venta.Estado
-            });
+            return CreatedAtAction(nameof(ObtenerVentaPorId), new { id = venta.IdVenta }, new VentaDto(
+                venta.IdVenta,
+                usuario.Nombre,
+                venta.FechaVenta,
+                venta.Total,
+                venta.Estado,
+                detallesSalida));
         }
         catch (SqlException ex) when (ex.Number == 1205)
         {
-            return Conflict(new { mensaje = "Otra operación modificó el inventario. Revisa las existencias e inténtalo de nuevo." });
+            return Conflict(new
+            {
+                mensaje = "Otra operación modificó el inventario. Revisa las existencias e inténtalo de nuevo."
+            });
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 1205 })
         {
-            return Conflict(new { mensaje = "Otra operación modificó el inventario. Revisa las existencias e inténtalo de nuevo." });
+            return Conflict(new
+            {
+                mensaje = "Otra operación modificó el inventario. Revisa las existencias e inténtalo de nuevo."
+            });
         }
     }
 }

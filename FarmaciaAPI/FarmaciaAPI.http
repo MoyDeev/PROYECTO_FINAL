@@ -133,3 +133,11 @@ Content-Type: application/json
 
 ### Eliminar usuario
 DELETE {{FarmaciaAPI_HostAddress}}/usuarios/{{UsuarioId}}
+
+### Historial de ventas
+GET {{FarmaciaAPI_HostAddress}}/ventas
+Accept: application/json
+
+### Detalle de venta
+GET {{FarmaciaAPI_HostAddress}}/ventas/{{VentaId}}
+Accept: application/json

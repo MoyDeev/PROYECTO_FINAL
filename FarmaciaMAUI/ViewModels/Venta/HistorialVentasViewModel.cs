@@ -16,7 +16,7 @@ public partial class HistorialVentasViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private List<VentaDto> ventas = new();
+    private List<VentaResumenDto> ventas = new();
 
     [ObservableProperty]
     private VentaDto? venta;

@@ -1,28 +1,35 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FarmaciaMAUI.DTOs;
 
 namespace FarmaciaMAUI.Services;
 
-public class VentaServicio : IVentaServicio
+public sealed class VentaServicio(HttpClient cliente) : IVentaServicio
 {
-    private readonly HttpClient _cliente;
+    private static readonly JsonSerializerOptions OpcionesJson = new(JsonSerializerDefaults.Web);
 
-    public VentaServicio(HttpClient cliente)
+    public async Task<List<ProductoVentaDto>> ObtenerProductos()
     {
-        _cliente = cliente;
+        using var respuesta = await cliente.GetAsync("ventas/productos");
+        await ProductoServicio.AsegurarExitoAsync(respuesta);
+
+        return await respuesta.Content.ReadFromJsonAsync<List<ProductoVentaDto>>(OpcionesJson)
+            ?? [];
     }
 
-    public async Task<List<VentaDto>> ObtenerVentas()
+    public async Task<List<VentaResumenDto>> ObtenerVentas()
     {
-        using var respuesta = await _cliente.GetAsync("ventas");
+        using var respuesta = await cliente.GetAsync("ventas");
         await ProductoServicio.AsegurarExitoAsync(respuesta);
-        return await respuesta.Content.ReadFromJsonAsync<List<VentaDto>>() ?? new List<VentaDto>();
+
+        return await respuesta.Content.ReadFromJsonAsync<List<VentaResumenDto>>(OpcionesJson)
+            ?? [];
     }
 
     public async Task<VentaDto?> ObtenerVentaPorId(int id)
     {
-        using var respuesta = await _cliente.GetAsync($"ventas/{id}");
+        using var respuesta = await cliente.GetAsync($"ventas/{id}");
 
         if (respuesta.StatusCode == HttpStatusCode.NotFound)
         {
@@ -30,14 +37,15 @@ public class VentaServicio : IVentaServicio
         }
 
         await ProductoServicio.AsegurarExitoAsync(respuesta);
-        return await respuesta.Content.ReadFromJsonAsync<VentaDto>();
+        return await respuesta.Content.ReadFromJsonAsync<VentaDto>(OpcionesJson);
     }
 
     public async Task<VentaDto> RegistrarVenta(RegistrarVentaDto venta)
     {
-        using var respuesta = await _cliente.PostAsJsonAsync("ventas", venta);
+        using var respuesta = await cliente.PostAsJsonAsync("ventas", venta, OpcionesJson);
         await ProductoServicio.AsegurarExitoAsync(respuesta);
-        return await respuesta.Content.ReadFromJsonAsync<VentaDto>()
-            ?? throw new HttpRequestException("La API no devolvió el folio de la venta.");
+
+        return await respuesta.Content.ReadFromJsonAsync<VentaDto>(OpcionesJson)
+            ?? throw new JsonException("La API no devolvió la venta registrada.");
     }
 }

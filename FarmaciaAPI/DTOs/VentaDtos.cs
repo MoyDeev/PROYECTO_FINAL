@@ -1,38 +1,41 @@
 namespace FarmaciaAPI.DTOs;
 
-public class RegistrarVentaDto
-{
-    public int IdUsuario { get; set; }
-    public List<VentaProductoDto> Productos { get; set; } = new();
-}
+// Producto con su existencia vendible para el punto de venta.
+public sealed record ProductoVentaDto(
+    int IdProducto,
+    string CodigoBarras,
+    string Nombre,
+    string Presentacion,
+    decimal PrecioVenta,
+    int ExistenciaVendible);
 
-public class VentaProductoDto
-{
-    public int IdProducto { get; set; }
-    public int Cantidad { get; set; }
-}
+// Línea que envía el cliente; el precio lo determina la API.
+public sealed record DetalleVentaEntradaDto(int IdProducto, int Cantidad);
 
-public class VentaDto
-{
-    public int IdVenta { get; set; }
-    public string NombreUsuario { get; set; } = "";
-    public DateTime FechaVenta { get; set; }
-    public decimal Total { get; set; }
-    public string Estado { get; set; } = "";
-    public List<DetalleVentaDto> Detalles { get; set; } = new();
-}
+public sealed record RegistrarVentaDto(int IdUsuario, List<DetalleVentaEntradaDto>? Detalles);
 
-public class DetalleVentaDto
-{
-    public string NombreProducto { get; set; } = "";
-    public int Cantidad { get; set; }
-    public decimal PrecioUnitario { get; set; }
-    public decimal Subtotal { get; set; }
-    public List<VentaLoteDto> Lotes { get; set; } = new();
-}
+// Resumen de una venta para el historial.
+public sealed record VentaResumenDto(
+    int IdVenta,
+    string NombreUsuario,
+    DateTime FechaVenta,
+    decimal Total,
+    string Estado);
 
-public class VentaLoteDto
-{
-    public string NumeroLote { get; set; } = "";
-    public int Cantidad { get; set; }
-}
+public sealed record VentaLoteDto(string NumeroLote, int Cantidad);
+
+public sealed record DetalleVentaDto(
+    int IdProducto,
+    string NombreProducto,
+    int Cantidad,
+    decimal PrecioUnitario,
+    decimal Subtotal,
+    List<VentaLoteDto> Lotes);
+
+public sealed record VentaDto(
+    int IdVenta,
+    string NombreUsuario,
+    DateTime FechaVenta,
+    decimal Total,
+    string Estado,
+    List<DetalleVentaDto> Detalles);
