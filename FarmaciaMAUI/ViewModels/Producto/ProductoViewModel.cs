@@ -22,12 +22,17 @@ public partial class ProductoViewModel : ObservableObject
     public ProductoViewModel(
         IProductoServicio productoServicio,
         ICategoriaServicio categoriaServicio,
+        SesionActual sesionActual,
         ILogger<ProductoViewModel> logger)
     {
         _productoServicio = productoServicio;
         _categoriaServicio = categoriaServicio;
         _logger = logger;
+        EsAdministrador = sesionActual.EsAdministrador;
     }
+
+    // Solo el administrador puede crear, editar o eliminar.
+    public bool EsAdministrador { get; }
 
     [ObservableProperty]
     private int idProducto;

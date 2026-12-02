@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="FarmaciaMAUI.Pages.Categorias.ListaCategoriasPage"
              xmlns:dtos="clr-namespace:FarmaciaMAUI.DTOs"
+             xmlns:paginas="clr-namespace:FarmaciaMAUI.Pages.Categorias"
              xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
              x:DataType="viewmodels:CategoriaViewModel"
              Title="Categorías">
@@ -30,6 +31,7 @@
                             Text="Editar"
                             FontSize="12"
                             Padding="10,0"
+                            IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=EsAdministrador, x:DataType=paginas:ListaCategoriasPage}"
                             Clicked="EditarCategoriaBtn_Clicked" />
                 </Grid>
                 <BoxView HeightRequest="1"
@@ -79,6 +81,7 @@
                         <Label Grid.Column="4"
                                Text="Editar"
                                FontSize="12"
+                               IsVisible="{Binding EsAdministrador}"
                                HorizontalTextAlignment="Center" />
                     </Grid>
                 </CollectionView.Header>
@@ -99,6 +102,7 @@
                                IsVisible="{Binding Ocupado}"
                                Color="#0F766E" />
             <Button Text="Agregar categoría"
+                    IsVisible="{Binding EsAdministrador}"
                     Clicked="AgregarCategoriaBtn_Clicked" />
         </HorizontalStackLayout>
     </Grid>

@@ -1,3 +1,4 @@
+using FarmaciaAPI.Autorizacion;
 using FarmaciaAPI.DTOs;
 using FarmaciaAPI.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -5,8 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FarmaciaAPI.Controllers;
 
+// La consulta y gestión de roles es exclusiva del administrador.
 [ApiController]
 [Route("api/roles")]
+[SoloAdministrador]
 public class RolController : ControllerBase
 {
     private readonly FarmaciaDbContext _context;

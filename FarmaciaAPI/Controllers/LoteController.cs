@@ -1,3 +1,4 @@
+using FarmaciaAPI.Autorizacion;
 using FarmaciaAPI.DTOs;
 using FarmaciaAPI.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -39,6 +40,7 @@ public sealed class LoteController(FarmaciaDbContext context) : ControllerBase
             .ToListAsync(cancellationToken));
     }
 
+    [SoloAdministrador]
     [HttpPost]
     public async Task<ActionResult<LoteDto>> RegistrarLote(RegistrarLoteDto dto, CancellationToken cancellationToken)
     {

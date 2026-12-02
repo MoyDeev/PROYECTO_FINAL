@@ -1,3 +1,4 @@
+using FarmaciaAPI.Autorizacion;
 using FarmaciaAPI.DTOs;
 using FarmaciaAPI.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -58,6 +59,7 @@ public class CategoriaController : ControllerBase
     }
 
     // POST: api/categorias
+    [SoloAdministrador]
     [HttpPost]
     public async Task<IActionResult> AgregarCategoria([FromBody] CrearCategoriaDto dto)
     {
@@ -97,6 +99,7 @@ public class CategoriaController : ControllerBase
     }
 
     // PUT: api/categorias/5
+    [SoloAdministrador]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> EditarCategoria(int id, [FromBody] CrearCategoriaDto dto)
     {
@@ -139,6 +142,7 @@ public class CategoriaController : ControllerBase
     }
 
     // DELETE: api/categorias/5
+    [SoloAdministrador]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> EliminarCategoria(int id)
     {

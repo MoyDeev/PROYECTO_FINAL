@@ -76,14 +76,6 @@
                 <Entry Placeholder="Ej. usuario@farmacia.com"
                        Text="{Binding Correo}"
                        Keyboard="Email"
-                       ReturnType="Next" />
-            </VerticalStackLayout>
-
-            <VerticalStackLayout Spacing="6">
-                <Label Text="Contraseña" Style="{StaticResource FormLabelStyle}" />
-                <Entry Placeholder="Escribe la nueva contraseña"
-                       Text="{Binding Password}"
-                       IsPassword="True"
                        ReturnType="Done" />
             </VerticalStackLayout>
 

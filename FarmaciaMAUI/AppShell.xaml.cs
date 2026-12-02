@@ -4,14 +4,19 @@ using FarmaciaMAUI.Pages.Productos;
 using FarmaciaMAUI.Pages.Roles;
 using FarmaciaMAUI.Pages.Usuarios;
 using FarmaciaMAUI.Pages.Ventas;
+using FarmaciaMAUI.Services;
 
 namespace FarmaciaMAUI;
 
 public partial class AppShell : Shell
 {
-    public AppShell()
+    public AppShell(SesionActual sesionActual)
     {
         InitializeComponent();
+
+        // Roles y usuarios solo están disponibles para el administrador.
+        RolesItem.IsVisible = sesionActual.EsAdministrador;
+        UsuariosItem.IsVisible = sesionActual.EsAdministrador;
 
         Routing.RegisterRoute(nameof(AgregarCategoriaPage), typeof(AgregarCategoriaPage));
         Routing.RegisterRoute(nameof(EditarCategoriaPage), typeof(EditarCategoriaPage));

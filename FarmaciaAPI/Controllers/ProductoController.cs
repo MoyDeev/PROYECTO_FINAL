@@ -1,3 +1,4 @@
+using FarmaciaAPI.Autorizacion;
 using FarmaciaAPI.DTOs;
 using FarmaciaAPI.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -70,6 +71,7 @@ public class ProductoController : ControllerBase
     }
 
     // Crear un producto
+    [SoloAdministrador]
     [HttpPost]
     public async Task<IActionResult> AgregarProducto([FromBody] ProductoUpsertDto dto)
     {
@@ -120,6 +122,7 @@ public class ProductoController : ControllerBase
     }
 
     // Actualizar un producto existente
+    [SoloAdministrador]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> EditarProducto(int id, [FromBody] ProductoUpsertDto dto)
     {
@@ -174,6 +177,7 @@ public class ProductoController : ControllerBase
     }
 
     // Eliminar un producto
+    [SoloAdministrador]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> EliminarProducto(int id)
     {

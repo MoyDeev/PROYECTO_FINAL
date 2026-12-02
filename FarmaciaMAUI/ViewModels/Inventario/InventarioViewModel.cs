@@ -7,9 +7,13 @@ namespace FarmaciaMAUI.ViewModels;
 
 public partial class InventarioViewModel(
     ILoteServicio loteServicio,
-    IProductoServicio productoServicio) : ObservableObject
+    IProductoServicio productoServicio,
+    SesionActual sesionActual) : ObservableObject
 {
     private List<LoteDto> todosLosLotes = [];
+
+    // Solo el administrador puede registrar entradas de inventario.
+    public bool EsAdministrador => sesionActual.EsAdministrador;
 
     [ObservableProperty] public partial bool Ocupado { get; set; }
     [ObservableProperty] public partial string Mensaje { get; set; } = string.Empty;

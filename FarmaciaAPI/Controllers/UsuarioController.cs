@@ -1,3 +1,4 @@
+using FarmaciaAPI.Autorizacion;
 using FarmaciaAPI.DTOs;
 using FarmaciaAPI.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -5,8 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FarmaciaAPI.Controllers;
 
+// La gestión de usuarios es exclusiva del administrador.
 [ApiController]
 [Route("api/usuarios")]
+[SoloAdministrador]
 public class UsuarioController : ControllerBase
 {
     private readonly FarmaciaDbContext _context;
@@ -69,7 +72,17 @@ public class UsuarioController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> AgregarUsuario([FromBody] CrearUsuarioDto dto)
     {
-        if (!ValidarDatos(dto, out var nombre, out var nombreUsuario, out var correo, out var contrasena, out var error))
+        if (!ValidarDatos(
+                dto.Nombre,
+                dto.NombreUsuario,
+                dto.Correo,
+                dto.Password,
+                requiereContrasena: true,
+                out var nombre,
+                out var nombreUsuario,
+                out var correo,
+                out var contrasena,
+                out var error))
         {
             return BadRequest(error);
         }
@@ -120,11 +133,21 @@ public class UsuarioController : ControllerBase
         return CreatedAtAction(nameof(ObtenerUsuarioPorId), new { id = usuario.IdUsuario }, resultado);
     }
 
-    // Actualizar un usuario existente
+    // Actualizar un usuario existente; la contraseña solo se cambia desde "Mi cuenta".
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> EditarUsuario(int id, [FromBody] CrearUsuarioDto dto)
+    public async Task<IActionResult> EditarUsuario(int id, [FromBody] ActualizarUsuarioDto dto)
     {
-        if (!ValidarDatos(dto, out var nombre, out var nombreUsuario, out var correo, out var contrasena, out var error))
+        if (!ValidarDatos(
+                dto.Nombre,
+                dto.NombreUsuario,
+                dto.Correo,
+                contrasenaEntrada: null,
+                requiereContrasena: false,
+                out var nombre,
+                out var nombreUsuario,
+                out var correo,
+                out _,
+                out var error))
         {
             return BadRequest(error);
         }
@@ -158,7 +181,6 @@ public class UsuarioController : ControllerBase
         usuario.Nombre = nombre;
         usuario.NombreUsuario = nombreUsuario;
         usuario.Correo = correo;
-        usuario.Password = contrasena;
         usuario.Activo = dto.Activo;
 
         try
@@ -213,17 +235,21 @@ public class UsuarioController : ControllerBase
     }
 
     private static bool ValidarDatos(
-        CrearUsuarioDto dto,
+        string? nombreEntrada,
+        string? nombreUsuarioEntrada,
+        string? correoEntrada,
+        string? contrasenaEntrada,
+        bool requiereContrasena,
         out string nombre,
         out string nombreUsuario,
         out string correo,
         out string contrasena,
         out object error)
     {
-        nombre = dto.Nombre?.Trim() ?? string.Empty;
-        nombreUsuario = dto.NombreUsuario?.Trim() ?? string.Empty;
-        correo = dto.Correo?.Trim() ?? string.Empty;
-        contrasena = dto.Password ?? string.Empty;
+        nombre = nombreEntrada?.Trim() ?? string.Empty;
+        nombreUsuario = nombreUsuarioEntrada?.Trim() ?? string.Empty;
+        correo = correoEntrada?.Trim() ?? string.Empty;
+        contrasena = contrasenaEntrada ?? string.Empty;
 
         if (nombre.Length == 0)
         {
@@ -261,16 +287,19 @@ public class UsuarioController : ControllerBase
             return false;
         }
 
-        if (contrasena.Length == 0)
+        if (requiereContrasena)
         {
-            error = new { mensaje = "La contraseña es obligatoria." };
-            return false;
-        }
+            if (contrasena.Length == 0)
+            {
+                error = new { mensaje = "La contraseña es obligatoria." };
+                return false;
+            }
 
-        if (contrasena.Length > 255)
-        {
-            error = new { mensaje = "La contraseña no puede superar los 255 caracteres." };
-            return false;
+            if (contrasena.Length > 255)
+            {
+                error = new { mensaje = "La contraseña no puede superar los 255 caracteres." };
+                return false;
+            }
         }
 
         error = new { };

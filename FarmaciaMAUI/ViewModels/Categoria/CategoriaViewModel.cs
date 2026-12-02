@@ -15,11 +15,18 @@ public partial class CategoriaViewModel : ObservableObject
 
     public ObservableCollection<CategoriaDto> ListaCategorias { get; } = new();
 
-    public CategoriaViewModel(ICategoriaServicio categoriaServicio, ILogger<CategoriaViewModel> logger)
+    public CategoriaViewModel(
+        ICategoriaServicio categoriaServicio,
+        SesionActual sesionActual,
+        ILogger<CategoriaViewModel> logger)
     {
         _categoriaServicio = categoriaServicio;
         _logger = logger;
+        EsAdministrador = sesionActual.EsAdministrador;
     }
+
+    // Solo el administrador puede crear, editar o eliminar.
+    public bool EsAdministrador { get; }
 
     [ObservableProperty]
     private string nombreCategoria = string.Empty;

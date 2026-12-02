@@ -14,6 +14,9 @@ public partial class ListaCategoriasPage : ContentPage
         BindingContext = categoriaViewModel;
     }
 
+    // Lo usa la plantilla de fila para ocultar "Editar" a los usuarios que no son administradores.
+    public bool EsAdministrador => _categoriaViewModel.EsAdministrador;
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();

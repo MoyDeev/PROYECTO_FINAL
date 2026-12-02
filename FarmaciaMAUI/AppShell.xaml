@@ -10,6 +10,7 @@
     xmlns:usuarios="clr-namespace:FarmaciaMAUI.Pages.Usuarios"
     xmlns:venta="clr-namespace:FarmaciaMAUI.Pages.Venta"
     xmlns:ventas="clr-namespace:FarmaciaMAUI.Pages.Ventas"
+    xmlns:cuenta="clr-namespace:FarmaciaMAUI.Pages.Cuenta"
     Title="FarmaciaMAUI"
     FlyoutBehavior="Locked">
 
@@ -48,14 +49,24 @@
                       ContentTemplate="{DataTemplate ventas:HistorialVentasPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Roles">
+    <FlyoutItem Title="Roles" x:Name="RolesItem">
         <ShellContent Route="ListaRoles"
                       ContentTemplate="{DataTemplate roles:ListaRolesPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Usuarios">
+    <FlyoutItem Title="Usuarios" x:Name="UsuariosItem">
         <ShellContent Route="ListaUsuarios"
                       ContentTemplate="{DataTemplate usuarios:ListaUsuariosPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Mi cuenta">
+        <ShellContent Route="MiCuenta"
+                      ContentTemplate="{DataTemplate cuenta:MiCuentaPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Cambiar contraseña">
+        <ShellContent Route="CambiarContrasena"
+                      ContentTemplate="{DataTemplate cuenta:CambiarContrasenaPage}" />
     </FlyoutItem>
 
 </Shell>

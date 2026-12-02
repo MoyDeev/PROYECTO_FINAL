@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
+             x:Class="FarmaciaMAUI.Pages.Cuenta.CambiarContrasenaPage"
+             x:DataType="viewmodels:CambiarContrasenaViewModel"
+             Title="Cambiar contraseña">
+
+    <ContentPage.Resources>
+        <Style x:Key="FormLabelStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#0F766E" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="46" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             MaximumWidthRequest="700"
+                             WidthRequest="680">
+
+            <Label Text="Cambiar contraseña"
+                   FontSize="22"
+                   FontAttributes="Bold" />
+
+            <Label Text="Confirma tu contraseña actual y escribe la nueva."
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}" />
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Contraseña actual" Style="{StaticResource FormLabelStyle}" />
+                <Entry Placeholder="Escribe tu contraseña actual"
+                       Text="{Binding Actual}"
+                       IsPassword="True"
+                       ReturnType="Next" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nueva contraseña" Style="{StaticResource FormLabelStyle}" />
+                <Entry Placeholder="Escribe la nueva contraseña"
+                       Text="{Binding Nueva}"
+                       IsPassword="True"
+                       ReturnType="Next" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Confirmar nueva contraseña" Style="{StaticResource FormLabelStyle}" />
+                <Entry Placeholder="Repite la nueva contraseña"
+                       Text="{Binding Confirmar}"
+                       IsPassword="True"
+                       ReturnType="Done" />
+            </VerticalStackLayout>
+
+            <Button Text="Cambiar contraseña"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Command="{Binding CambiarCommand}"
+                    Margin="0,8,0,0" />
+
+            <ActivityIndicator IsRunning="{Binding Ocupado}"
+                               IsVisible="{Binding Ocupado}"
+                               Color="#0F766E"
+                               HorizontalOptions="Center" />
+
+            <Label Text="{Binding Mensaje}"
+                   HorizontalTextAlignment="Center"
+                   TextColor="#0F766E" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

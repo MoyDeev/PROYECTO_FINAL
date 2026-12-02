@@ -14,6 +14,9 @@ public partial class ListaProductosPage : ContentPage
         BindingContext = productoViewModel;
     }
 
+    // Lo usa la plantilla de fila para ocultar "Editar" a los usuarios que no son administradores.
+    public bool EsAdministrador => _productoViewModel.EsAdministrador;
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();

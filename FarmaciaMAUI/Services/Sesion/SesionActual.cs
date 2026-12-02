@@ -11,11 +11,22 @@ public sealed class SesionActual
 
     public bool EstaIniciada => IdUsuario > 0;
 
+    // Solo el rol Administrador puede gestionar el catálogo y los usuarios.
+    public bool EsAdministrador =>
+        string.Equals(NombreRol, "Administrador", StringComparison.OrdinalIgnoreCase);
+
     public void Establecer(int idUsuario, int idRol, string nombreRol, string nombre, string correo)
     {
         IdUsuario = idUsuario;
         IdRol = idRol;
         NombreRol = nombreRol ?? string.Empty;
+        Nombre = nombre ?? string.Empty;
+        Correo = correo ?? string.Empty;
+    }
+
+    // Refresca los datos editables desde "Mi cuenta".
+    public void ActualizarDatos(string nombre, string correo)
+    {
         Nombre = nombre ?? string.Empty;
         Correo = correo ?? string.Empty;
     }

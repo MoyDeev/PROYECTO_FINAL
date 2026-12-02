@@ -340,7 +340,7 @@ public partial class UsuarioViewModel : ObservableObject
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(Password))
+        if (!EsEdicion && string.IsNullOrWhiteSpace(Password))
         {
             await Shell.Current.DisplayAlertAsync("Aviso", "La contraseña es obligatoria.", "OK");
             return false;

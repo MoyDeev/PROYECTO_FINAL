@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FarmaciaMAUI.ViewModels"
+             x:Class="FarmaciaMAUI.Pages.Cuenta.MiCuentaPage"
+             x:DataType="viewmodels:MiCuentaViewModel"
+             Title="Mi cuenta">
+
+    <ContentPage.Resources>
+        <Style x:Key="FormLabelStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#334155, Dark=#E2E8F0}" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#0F766E" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HeightRequest" Value="46" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             MaximumWidthRequest="700"
+                             WidthRequest="680">
+
+            <Label Text="Mi cuenta"
+                   FontSize="22"
+                   FontAttributes="Bold" />
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Rol" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding NombreRol}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nombre" Style="{StaticResource FormLabelStyle}" />
+                <Entry Placeholder="Ej. Samuel López"
+                       Text="{Binding Nombre}"
+                       ReturnType="Next" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nombre de usuario" Style="{StaticResource FormLabelStyle}" />
+                <Entry Placeholder="Ej. samuel.lopez"
+                       Text="{Binding NombreUsuario}"
+                       ReturnType="Next" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Correo" Style="{StaticResource FormLabelStyle}" />
+                <Entry Placeholder="Ej. usuario@farmacia.com"
+                       Text="{Binding Correo}"
+                       Keyboard="Email"
+                       ReturnType="Done" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Fecha de registro" Style="{StaticResource FormLabelStyle}" />
+                <Entry Text="{Binding FechaRegistro}" IsReadOnly="True" />
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <Label Text="Activo"
+                       Style="{StaticResource FormLabelStyle}"
+                       VerticalOptions="Center" />
+                <CheckBox IsChecked="{Binding Activo}"
+                          IsEnabled="False"
+                          Color="#0F766E"
+                          VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Button Text="Guardar cambios"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Command="{Binding GuardarCommand}"
+                    Margin="0,8,0,0" />
+
+            <ActivityIndicator IsRunning="{Binding Ocupado}"
+                               IsVisible="{Binding Ocupado}"
+                               Color="#0F766E"
+                               HorizontalOptions="Center" />
+
+            <Label Text="{Binding Mensaje}"
+                   HorizontalTextAlignment="Center"
+                   TextColor="#0F766E" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
