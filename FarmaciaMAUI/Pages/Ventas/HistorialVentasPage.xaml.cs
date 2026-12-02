@@ -22,7 +22,7 @@ public partial class HistorialVentasPage : ContentPage
 
     private async void ConsultarVentaBtn_Clicked(object? sender, EventArgs e)
     {
-        if (sender is Button { BindingContext: VentaDto venta })
+        if (sender is Button { BindingContext: VentaResumenDto venta })
         {
             var parametros = new ShellNavigationQueryParameters { ["id"] = venta.IdVenta };
             await Shell.Current.GoToAsync(nameof(ConsultarVentaPage), parametros);
