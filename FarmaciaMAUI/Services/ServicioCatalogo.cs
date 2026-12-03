@@ -9,10 +9,10 @@ public abstract class ServicioCatalogo<TDto>(HttpClient cliente, string ruta)
 {
     private static readonly JsonSerializerOptions OpcionesJson = new(JsonSerializerDefaults.Web);
 
-    protected async Task<List<TDto>> ObtenerListaAsync()
+    protected async Task<List<TDto>> ObtenerListaAsync(CancellationToken cancellationToken = default)
     {
-        using var respuesta = await cliente.GetAsync(ruta);
-        return await LeerJsonAsync<List<TDto>>(respuesta) ?? [];
+        using var respuesta = await cliente.GetAsync(ruta, cancellationToken);
+        return await LeerJsonAsync<List<TDto>>(respuesta, cancellationToken) ?? [];
     }
 
     protected async Task<TDto?> ObtenerPorIdAsync(int id)
@@ -44,13 +44,15 @@ public abstract class ServicioCatalogo<TDto>(HttpClient cliente, string ruta)
         await AsegurarExitoAsync(respuesta);
     }
 
-    private static async Task<TRespuesta?> LeerJsonAsync<TRespuesta>(HttpResponseMessage respuesta)
+    private static async Task<TRespuesta?> LeerJsonAsync<TRespuesta>(
+        HttpResponseMessage respuesta, CancellationToken cancellationToken = default)
     {
-        await AsegurarExitoAsync(respuesta);
-        return await respuesta.Content.ReadFromJsonAsync<TRespuesta>(OpcionesJson);
+        await AsegurarExitoAsync(respuesta, cancellationToken);
+        return await respuesta.Content.ReadFromJsonAsync<TRespuesta>(OpcionesJson, cancellationToken);
     }
 
-    internal static async Task AsegurarExitoAsync(HttpResponseMessage respuesta)
+    internal static async Task AsegurarExitoAsync(
+        HttpResponseMessage respuesta, CancellationToken cancellationToken = default)
     {
         if (respuesta.IsSuccessStatusCode)
         {
@@ -60,7 +62,7 @@ public abstract class ServicioCatalogo<TDto>(HttpClient cliente, string ruta)
         var detalle = $"Error {(int)respuesta.StatusCode} al comunicarse con la API.";
         try
         {
-            using var documento = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+            using var documento = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync(cancellationToken));
             if (documento.RootElement.ValueKind == JsonValueKind.Object &&
                 documento.RootElement.TryGetProperty("mensaje", out var mensaje) &&
                 mensaje.ValueKind == JsonValueKind.String)
