@@ -1,19 +1,21 @@
 ﻿using FarmaciaMAUI.Pages.Sesion;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FarmaciaMAUI;
 
 public partial class App : Application
 {
-    private readonly IniciarSesionPage _iniciarSesionPage;
+    private readonly IServiceProvider _servicios;
 
-    public App(IniciarSesionPage iniciarSesionPage)
+    public App(IServiceProvider servicios)
     {
         InitializeComponent();
-        _iniciarSesionPage = iniciarSesionPage;
+        _servicios = servicios;
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(_iniciarSesionPage);
+        var inicioSesion = _servicios.GetRequiredService<IniciarSesionPage>();
+        return new Window(inicioSesion);
     }
 }
