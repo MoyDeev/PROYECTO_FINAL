@@ -5,11 +5,11 @@ namespace FarmaciaMAUI.Services;
 
 public sealed class LoteServicio(HttpClient cliente) : ILoteServicio
 {
-    public async Task<List<LoteDto>> ObtenerLotes()
+    public async Task<List<LoteDto>> ObtenerLotes(CancellationToken cancellationToken = default)
     {
-        using var respuesta = await cliente.GetAsync("lotes");
+        using var respuesta = await cliente.GetAsync("lotes", cancellationToken);
         await ProductoServicio.AsegurarExitoAsync(respuesta);
-        return await respuesta.Content.ReadFromJsonAsync<List<LoteDto>>() ?? [];
+        return await respuesta.Content.ReadFromJsonAsync<List<LoteDto>>(cancellationToken: cancellationToken) ?? [];
     }
 
     public async Task<LoteDto> RegistrarLote(RegistrarLoteDto lote)

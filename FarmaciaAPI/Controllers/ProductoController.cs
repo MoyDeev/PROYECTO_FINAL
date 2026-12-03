@@ -21,7 +21,7 @@ public class ProductoController : ControllerBase
 
     // Obtener la lista completa de productos
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ProductoDto>>> ObtenerProductos()
+    public async Task<ActionResult<IEnumerable<ProductoDto>>> ObtenerProductos(CancellationToken cancellationToken)
     {
         var productos = await _context.Producto
             .AsNoTracking()
@@ -37,7 +37,7 @@ public class ProductoController : ControllerBase
                 PrecioVenta = p.PrecioVenta,
                 Activo = p.Activo
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return Ok(productos);
     }

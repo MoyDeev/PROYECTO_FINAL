@@ -15,12 +15,12 @@ public class ProductoServicio : IProductoServicio
         _cliente = cliente;
     }
 
-    public async Task<List<ProductoDto>> ObtenerProductos()
+    public async Task<List<ProductoDto>> ObtenerProductos(CancellationToken cancellationToken = default)
     {
-        var respuesta = await _cliente.GetAsync("productos");
+        using var respuesta = await _cliente.GetAsync("productos", cancellationToken);
         await AsegurarExitoAsync(respuesta);
 
-        var productos = await respuesta.Content.ReadFromJsonAsync<List<ProductoDto>>(OpcionesJson);
+        var productos = await respuesta.Content.ReadFromJsonAsync<List<ProductoDto>>(OpcionesJson, cancellationToken);
         return productos ?? new List<ProductoDto>();
     }
 

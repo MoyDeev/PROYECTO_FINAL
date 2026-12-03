@@ -8,74 +8,93 @@
     x:DataType="vm:InventarioViewModel"
     Title="Lotes e inventario">
 
-    <CollectionView ItemsSource="{Binding Lotes}" Margin="20,12">
-        <CollectionView.Header>
-            <VerticalStackLayout Spacing="10" Padding="0,0,0,16">
-                <VerticalStackLayout.Triggers>
-                    <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Ocupado}" Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </VerticalStackLayout.Triggers>
+    <Grid RowDefinitions="*,Auto">
+        <CollectionView ItemsSource="{Binding Lotes}" Margin="20,12">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="10" Padding="0,0,0,16">
+                    <VerticalStackLayout.Triggers>
+                        <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Ocupado}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </VerticalStackLayout.Triggers>
 
-                <VerticalStackLayout Spacing="10" IsVisible="{Binding EsAdministrador}">
-                    <Label Text="Registrar entrada" FontSize="22" FontAttributes="Bold" />
-                    <Picker Title="Selecciona un producto activo"
-                            ItemsSource="{Binding ProductosActivos}"
-                            ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
-                            SelectedItem="{Binding ProductoEntrada}" />
-                    <Entry Placeholder="Número de lote" MaxLength="50" Text="{Binding NumeroLote}" />
-                    <Entry Placeholder="Cantidad de entrada" Keyboard="Numeric" Text="{Binding Cantidad}" />
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
-                        <Label Text="Fecha de entrada" />
-                        <Label Grid.Column="1" Text="Fecha de caducidad" />
-                        <DatePicker Grid.Row="1" Date="{Binding FechaEntrada}" />
-                        <DatePicker Grid.Row="1" Grid.Column="1" Date="{Binding FechaCaducidad}" />
-                    </Grid>
-                    <Button Text="Registrar lote" Command="{Binding RegistrarCommand}" HorizontalOptions="Start" />
-                </VerticalStackLayout>
-                <Label Text="{Binding Mensaje}" />
-                <ActivityIndicator IsVisible="{Binding Ocupado}" IsRunning="{Binding Ocupado}" />
-
-                <Label Text="Existencias por lote" FontSize="22" FontAttributes="Bold" />
-                <Picker Title="Filtrar por producto"
-                        ItemsSource="{Binding Productos}"
-                        ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
-                        SelectedItem="{Binding ProductoFiltro}" />
-                <Picker Title="Filtrar por estado del lote"
-                        ItemsSource="{Binding FiltrosDeEstado}"
-                        ItemDisplayBinding="{Binding Nombre, x:DataType=vm:FiltroLotes}"
-                        SelectedItem="{Binding FiltroEstado}" />
-                <Label Text="{Binding ResumenPorEstado}" />
-                <HorizontalStackLayout Spacing="10">
-                    <Button Text="Ver todos" Command="{Binding MostrarTodosCommand}" />
-                    <Button Text="Actualizar" Command="{Binding ActualizarCommand}" />
-                </HorizontalStackLayout>
-                <Label Text="{Binding Resumen}" />
-            </VerticalStackLayout>
-        </CollectionView.Header>
-
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="dto:LoteDto">
-                <Border Padding="12" Margin="0,0,0,8">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="{Binding NombreProducto}" FontAttributes="Bold" />
-                        <Label Text="{Binding CodigoBarras, StringFormat='Código de barras: {0}'}" />
-                        <Label Text="{Binding NumeroLote, StringFormat='Lote: {0}'}" />
-                        <Label Text="{Binding FechaEntrada, StringFormat='Entrada: {0:dd/MM/yyyy}'}" />
-                        <Label Text="{Binding FechaCaducidad, StringFormat='Caducidad: {0:dd/MM/yyyy}'}" />
-                        <Label Text="{Binding CantidadDisponible, StringFormat='En existencia: {0}'}" />
-                        <Label Text="{Binding CantidadVendible, StringFormat='Vendibles: {0}'}" />
-                        <Label Text="Lote vencido" IsVisible="{Binding Vencido}" FontAttributes="Bold" />
-                        <Label Text="Producto inactivo" FontAttributes="Bold" IsVisible="False">
-                            <Label.Triggers>
-                                <DataTrigger TargetType="Label" Binding="{Binding ProductoActivo}" Value="False">
-                                    <Setter Property="IsVisible" Value="True" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                        </Label>
+                    <VerticalStackLayout Spacing="10" IsVisible="{Binding EsAdministrador}">
+                        <Label Text="Registrar entrada" FontSize="22" FontAttributes="Bold" />
+                        <Picker Title="Selecciona un producto activo"
+                                ItemsSource="{Binding ProductosActivos}"
+                                ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
+                                SelectedItem="{Binding ProductoEntrada}" />
+                        <Entry Placeholder="Número de lote" MaxLength="50" Text="{Binding NumeroLote}" />
+                        <Entry Placeholder="Cantidad de entrada" Keyboard="Numeric" Text="{Binding Cantidad}" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="Fecha de entrada" />
+                            <Label Grid.Column="1" Text="Fecha de caducidad" />
+                            <DatePicker Grid.Row="1" Date="{Binding FechaEntrada}" />
+                            <DatePicker Grid.Row="1" Grid.Column="1" Date="{Binding FechaCaducidad}" />
+                        </Grid>
+                        <Button Text="Registrar lote" Command="{Binding RegistrarCommand}" HorizontalOptions="Start" />
                     </VerticalStackLayout>
-                </Border>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-    </CollectionView>
+                    <Label Text="{Binding Mensaje}" />
+                    <ActivityIndicator IsVisible="{Binding Ocupado}" IsRunning="{Binding Ocupado}">
+                        <ActivityIndicator.Triggers>
+                            <DataTrigger TargetType="ActivityIndicator" Binding="{Binding Actualizando}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                                <Setter Property="IsRunning" Value="False" />
+                            </DataTrigger>
+                        </ActivityIndicator.Triggers>
+                    </ActivityIndicator>
+
+                    <Label Text="Existencias por lote" FontSize="22" FontAttributes="Bold" />
+                    <Picker Title="Filtrar por producto"
+                            ItemsSource="{Binding Productos}"
+                            ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
+                            SelectedItem="{Binding ProductoFiltro}" />
+                    <Picker Title="Filtrar por estado del lote"
+                            ItemsSource="{Binding FiltrosDeEstado}"
+                            ItemDisplayBinding="{Binding Nombre, x:DataType=vm:FiltroLotes}"
+                            SelectedItem="{Binding FiltroEstado}" />
+                    <Label Text="{Binding ResumenPorEstado}" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="Ver todos" Command="{Binding MostrarTodosCommand}" />
+                        <Button Text="Actualizar" Command="{Binding ActualizarCommand}" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding Resumen}" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:LoteDto">
+                    <Border Padding="12" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding NombreProducto}" FontAttributes="Bold" />
+                            <Label Text="{Binding CodigoBarras, StringFormat='Código de barras: {0}'}" />
+                            <Label Text="{Binding NumeroLote, StringFormat='Lote: {0}'}" />
+                            <Label Text="{Binding FechaEntrada, StringFormat='Entrada: {0:dd/MM/yyyy}'}" />
+                            <Label Text="{Binding FechaCaducidad, StringFormat='Caducidad: {0:dd/MM/yyyy}'}" />
+                            <Label Text="{Binding CantidadDisponible, StringFormat='En existencia: {0}'}" />
+                            <Label Text="{Binding CantidadVendible, StringFormat='Vendibles: {0}'}" />
+                            <Label Text="Lote vencido" IsVisible="{Binding Vencido}" FontAttributes="Bold" />
+                            <Label Text="Producto inactivo" FontAttributes="Bold" IsVisible="False">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding ProductoActivo}" Value="False">
+                                        <Setter Property="IsVisible" Value="True" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="20,0,20,12"
+              IsVisible="{Binding Actualizando}">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="6">
+                <Label Text="{Binding ProgresoActualizacion, StringFormat='Actualizando inventario · {0:P0}'}" />
+                <ProgressBar Progress="{Binding ProgresoActualizacion}"
+                             SemanticProperties.Description="Progreso de la actualización de inventario" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="Cancelar" Command="{Binding CancelarActualizacionCommand}" />
+        </Grid>
+    </Grid>
 </ContentPage>
