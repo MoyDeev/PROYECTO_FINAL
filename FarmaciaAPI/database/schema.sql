@@ -3,11 +3,15 @@
    Corresponde a FarmaciaAPI.Models.FarmaciaDbContext (scaffolded DB-first).
 
    Ejecutar una vez:
-       sqlcmd -S localhost,1433 -U <usuario> -P <password> -i database/schema.sql
+       sqlcmd -b -S localhost,1433 -U <usuario> -P <password> -i database/schema.sql
    O desde SQL Server Management Studio / Azure Data Studio.
 
    El script es idempotente: se puede volver a ejecutar sin borrar datos.
    ===================================================================== */
+
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 
 IF DB_ID(N'farmacia_maui_db') IS NULL
 BEGIN
@@ -53,6 +57,7 @@ BEGIN
             CONSTRAINT PK__Usuario__5B65BF9767C811C6 PRIMARY KEY CLUSTERED,
         IdRol          INT NOT NULL,
         Nombre         NVARCHAR(100) NOT NULL,
+        NombreUsuario  NVARCHAR(200) NULL,
         Correo         NVARCHAR(150) NOT NULL,
         [Password]     NVARCHAR(255) NOT NULL,
         Activo         BIT NOT NULL
@@ -62,6 +67,10 @@ BEGIN
         CONSTRAINT FK_Usuarios_Roles FOREIGN KEY (IdRol) REFERENCES dbo.Role (IdRol)
     );
 END
+GO
+
+IF COL_LENGTH(N'dbo.Usuario', N'NombreUsuario') IS NULL
+    ALTER TABLE dbo.Usuario ADD NombreUsuario NVARCHAR(200) NULL;
 GO
 
 IF OBJECT_ID(N'dbo.Producto', N'U') IS NULL
@@ -184,18 +193,47 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Role WHERE NombreRol = N'Empleado')
     INSERT INTO dbo.Role (NombreRol) VALUES (N'Empleado');
 GO
 
-/* Password de ejemplo: sustituir por un hash cuando se implemente autenticación. */
-IF NOT EXISTS (SELECT 1 FROM dbo.Usuario WHERE Correo = N'admin@farmacia.local')
+DECLARE @correoAdmin NVARCHAR(150) = N'admin@farmacia.local';
+DECLARE @idAdminNuevo INT;
+DECLARE @contrasenaTemporal NVARCHAR(32);
+
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Usuario WITH (UPDLOCK, HOLDLOCK) WHERE Correo = @correoAdmin)
 BEGIN
+    SET @contrasenaTemporal = CONVERT(VARCHAR(32), CRYPT_GEN_RANDOM(16), 2);
+
     INSERT INTO dbo.Usuario (IdRol, Nombre, Correo, [Password], Activo)
     VALUES (
         (SELECT IdRol FROM dbo.Role WHERE NombreRol = N'Administrador'),
         N'Administrador',
-        N'admin@farmacia.local',
-        N'CAMBIAR_POR_UN_HASH',
+        @correoAdmin,
+        @contrasenaTemporal,
         1
     );
+
+    SET @idAdminNuevo = CONVERT(INT, SCOPE_IDENTITY());
 END
+
+-- Completa los nombres de acceso de las cuentas creadas con el esquema anterior.
+UPDATE usuario
+SET NombreUsuario = CASE
+    WHEN EXISTS (SELECT 1 FROM dbo.Usuario AS ocupado WHERE ocupado.NombreUsuario = candidato.Nombre)
+        THEN CONCAT(N'usuario-', usuario.IdUsuario, N'-', CONVERT(NVARCHAR(36), NEWID()))
+    ELSE candidato.Nombre
+END
+FROM dbo.Usuario AS usuario
+CROSS APPLY (VALUES (CASE WHEN usuario.Correo = @correoAdmin THEN N'admin' ELSE usuario.Correo END)) AS candidato(Nombre)
+WHERE NULLIF(LTRIM(RTRIM(usuario.NombreUsuario)), N'') IS NULL;
+
+COMMIT TRANSACTION;
+
+-- Guarda la contraseña temporal y cámbiala en Mi cuenta después del primer acceso.
+IF @idAdminNuevo IS NOT NULL
+    SELECT NombreUsuario, @contrasenaTemporal AS ContrasenaTemporal
+    FROM dbo.Usuario
+    WHERE IdUsuario = @idAdminNuevo;
 GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Categoria WHERE NombreCategoria = N'Analgésicos')

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace FarmaciaMAUI.ViewModels;
 
 [QueryProperty(nameof(IdCategoria), "id")]
-public partial class CategoriaViewModel : ObservableObject
+public partial class CategoriaViewModel : FormularioCategoriaViewModel
 {
     private readonly ICategoriaServicio _categoriaServicio;
     private readonly ILogger<CategoriaViewModel> _logger;
@@ -27,12 +27,6 @@ public partial class CategoriaViewModel : ObservableObject
 
     // Solo el administrador puede crear, editar o eliminar.
     public bool EsAdministrador { get; }
-
-    [ObservableProperty]
-    private string nombreCategoria = string.Empty;
-
-    [ObservableProperty]
-    private string descripcion = string.Empty;
 
     [ObservableProperty]
     private bool activo = true;
@@ -237,12 +231,14 @@ public partial class CategoriaViewModel : ObservableObject
 
     private async Task<bool> ValidarFormulario()
     {
-        if (!string.IsNullOrWhiteSpace(NombreCategoria))
+        ValidateAllProperties();
+        if (!HasErrors)
         {
             return true;
         }
 
-        await Shell.Current.DisplayAlertAsync("Aviso", "El nombre de la categoría es obligatorio.", "OK");
+        var mensajes = string.Join("\n", GetErrors().Select(error => error.ErrorMessage));
+        await Shell.Current.DisplayAlertAsync("Revisa la categoría", mensajes, "OK");
         return false;
     }
 

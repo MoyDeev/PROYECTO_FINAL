@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FarmaciaMAUI.DTOs;
@@ -14,6 +15,10 @@ public partial class InventarioViewModel(
 
     // Solo el administrador puede registrar entradas de inventario.
     public bool EsAdministrador => sesionActual.EsAdministrador;
+    
+    // Filtrar por estado de lote
+    public ReadOnlyCollection<FiltroLotes> FiltrosDeEstado { get; } = Array.AsReadOnly<FiltroLotes>(
+        [new FiltroLotesVendibles(), new FiltroLotesPorVencer(), new FiltroLotesVencidos()]);
 
     [ObservableProperty] public partial bool Ocupado { get; set; }
     [ObservableProperty] public partial string Mensaje { get; set; } = string.Empty;
@@ -21,12 +26,14 @@ public partial class InventarioViewModel(
     [ObservableProperty] public partial List<ProductoDto> ProductosActivos { get; set; } = [];
     [ObservableProperty] public partial ProductoDto? ProductoEntrada { get; set; }
     [ObservableProperty] public partial ProductoDto? ProductoFiltro { get; set; }
+    [ObservableProperty] public partial FiltroLotes? FiltroEstado { get; set; }
     [ObservableProperty] public partial string NumeroLote { get; set; } = string.Empty;
     [ObservableProperty] public partial string Cantidad { get; set; } = string.Empty;
     [ObservableProperty] public partial DateTime FechaEntrada { get; set; } = DateTime.Today;
     [ObservableProperty] public partial DateTime FechaCaducidad { get; set; } = DateTime.Today;
     [ObservableProperty] public partial List<LoteDto> Lotes { get; set; } = [];
     [ObservableProperty] public partial string Resumen { get; set; } = string.Empty;
+    [ObservableProperty] public partial string ResumenPorEstado { get; set; } = string.Empty;
 
     [RelayCommand]
     private async Task Actualizar()
@@ -94,6 +101,7 @@ public partial class InventarioViewModel(
             todosLosLotes = todosLosLotes.OrderBy(item => item.NombreProducto)
                 .ThenBy(item => item.FechaCaducidad).ThenBy(item => item.IdLote).ToList();
             ProductoFiltro = Productos.Find(producto => producto.IdProducto == lote.IdProducto);
+            FiltroEstado = null;
             FiltrarLotes();
             Mensaje = "Lote registrado.";
         }
@@ -108,19 +116,38 @@ public partial class InventarioViewModel(
     }
 
     [RelayCommand]
-    private void MostrarTodos() => ProductoFiltro = null;
+    private void MostrarTodos()
+    {
+        ProductoFiltro = null;
+        FiltroEstado = null;
+    }
 
     partial void OnProductoFiltroChanged(ProductoDto? value) => FiltrarLotes();
 
+    partial void OnFiltroEstadoChanged(FiltroLotes? value) => FiltrarLotes();
+
     private void FiltrarLotes()
     {
-        Lotes = ProductoFiltro is null
-            ? todosLosLotes
-            : todosLosLotes.Where(lote => lote.IdProducto == ProductoFiltro.IdProducto).ToList();
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var lotesDelProducto = ProductoFiltro is { } producto
+            ? todosLosLotes.Where(lote => lote.IdProducto == producto.IdProducto).ToList()
+            : todosLosLotes;
 
-        Resumen = ProductoFiltro is null
+        var conteosPorEstado = new List<string>(FiltrosDeEstado.Count);
+        foreach (FiltroLotes filtro in FiltrosDeEstado)
+        {
+            var cantidad = lotesDelProducto.Count(lote => filtro.Incluye(lote, hoy));
+            conteosPorEstado.Add($"{filtro.Nombre}: {cantidad}");
+        }
+
+        ResumenPorEstado = string.Join(" · ", conteosPorEstado);
+        Lotes = FiltroEstado is { } filtroSeleccionado
+            ? lotesDelProducto.Where(lote => filtroSeleccionado.Incluye(lote, hoy)).ToList()
+            : lotesDelProducto.ToList();
+
+        Resumen = ProductoFiltro is null && FiltroEstado is null
             ? $"{Lotes.Count} lotes"
-            : $"{Lotes.Sum(lote => (long)lote.CantidadDisponible)} en existencia · " +
+            : $"{Lotes.Count} lotes · {Lotes.Sum(lote => (long)lote.CantidadDisponible)} en existencia · " +
               $"{Lotes.Sum(lote => (long)lote.CantidadVendible)} vendibles · " +
               $"{Lotes.Where(lote => lote.Vencido).Sum(lote => (long)lote.CantidadDisponible)} vencidas";
     }

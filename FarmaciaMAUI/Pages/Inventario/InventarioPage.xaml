@@ -41,6 +41,11 @@
                         ItemsSource="{Binding Productos}"
                         ItemDisplayBinding="{Binding Nombre, x:DataType=dto:ProductoDto}"
                         SelectedItem="{Binding ProductoFiltro}" />
+                <Picker Title="Filtrar por estado del lote"
+                        ItemsSource="{Binding FiltrosDeEstado}"
+                        ItemDisplayBinding="{Binding Nombre, x:DataType=vm:FiltroLotes}"
+                        SelectedItem="{Binding FiltroEstado}" />
+                <Label Text="{Binding ResumenPorEstado}" />
                 <HorizontalStackLayout Spacing="10">
                     <Button Text="Ver todos" Command="{Binding MostrarTodosCommand}" />
                     <Button Text="Actualizar" Command="{Binding ActualizarCommand}" />

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FarmaciaMAUI.DTOs;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace FarmaciaMAUI.ViewModels;
 
 [QueryProperty(nameof(IdProducto), "id")]
-public partial class ProductoViewModel : ObservableObject
+public partial class ProductoViewModel : FormularioProductoViewModel
 {
     private readonly IProductoServicio _productoServicio;
     private readonly ICategoriaServicio _categoriaServicio;
@@ -38,22 +39,7 @@ public partial class ProductoViewModel : ObservableObject
     private int idProducto;
 
     [ObservableProperty]
-    private int idCategoria;
-
-    [ObservableProperty]
     private string nombreCategoria = string.Empty;
-
-    [ObservableProperty]
-    private string codigoBarras = string.Empty;
-
-    [ObservableProperty]
-    private string nombre = string.Empty;
-
-    [ObservableProperty]
-    private string presentacion = string.Empty;
-
-    [ObservableProperty]
-    private decimal precioVenta;
 
     [ObservableProperty]
     private bool activo = true;
@@ -160,7 +146,7 @@ public partial class ProductoViewModel : ObservableObject
             CodigoBarras = producto.CodigoBarras;
             Nombre = producto.Nombre;
             Presentacion = producto.Presentacion;
-            PrecioVenta = producto.PrecioVenta;
+            PrecioVenta = producto.PrecioVenta.ToString(CultureInfo.CurrentCulture);
             Activo = producto.Activo;
 
             _logger.LogInformation("Producto {Id} cargado: {Nombre}", producto.IdProducto, producto.Nombre);
@@ -289,43 +275,21 @@ public partial class ProductoViewModel : ObservableObject
         CodigoBarras = CodigoBarras.Trim(),
         Nombre = Nombre.Trim(),
         Presentacion = Presentacion.Trim(),
-        PrecioVenta = PrecioVenta,
+        PrecioVenta = ObtenerPrecioVenta(),
         Activo = Activo
     };
 
     private async Task<bool> ValidarFormulario()
     {
-        if (IdCategoria <= 0)
+        ValidateAllProperties();
+        if (!HasErrors)
         {
-            await Shell.Current.DisplayAlertAsync("Aviso", "Selecciona una categoría.", "OK");
-            return false;
+            return true;
         }
 
-        if (string.IsNullOrWhiteSpace(CodigoBarras))
-        {
-            await Shell.Current.DisplayAlertAsync("Aviso", "El código de barras es obligatorio.", "OK");
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(Nombre))
-        {
-            await Shell.Current.DisplayAlertAsync("Aviso", "El nombre del producto es obligatorio.", "OK");
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(Presentacion))
-        {
-            await Shell.Current.DisplayAlertAsync("Aviso", "La presentación es obligatoria.", "OK");
-            return false;
-        }
-
-        if (PrecioVenta < 0)
-        {
-            await Shell.Current.DisplayAlertAsync("Aviso", "El precio no puede ser negativo.", "OK");
-            return false;
-        }
-
-        return true;
+        var mensajes = string.Join("\n", GetErrors().Select(error => error.ErrorMessage));
+        await Shell.Current.DisplayAlertAsync("Revisa el producto", mensajes, "OK");
+        return false;
     }
 
     private static async Task MostrarErrorAsync(string titulo, Exception ex)
@@ -340,7 +304,7 @@ public partial class ProductoViewModel : ObservableObject
         CodigoBarras = string.Empty;
         Nombre = string.Empty;
         Presentacion = string.Empty;
-        PrecioVenta = 0;
+        PrecioVenta = "0";
         Activo = true;
         CategoriaSeleccionada = null;
     }
