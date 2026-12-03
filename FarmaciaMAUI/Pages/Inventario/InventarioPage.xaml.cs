@@ -16,6 +16,9 @@ public partial class InventarioPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await viewModel.ActualizarCommand.ExecuteAsync(null);
+        if (viewModel.ActualizarCommand.CanExecute(null))
+        {
+            await viewModel.ActualizarCommand.ExecuteAsync(null);
+        }
     }
 }
